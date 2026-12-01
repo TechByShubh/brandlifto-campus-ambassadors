@@ -16,6 +16,7 @@ function toast(msg, icon){
   t.innerHTML = '<i>' + ic(icon || 'check', 16) + '</i><span>' + esc(msg) + '</span>';
   t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600);
 }
+window.burst = (x, y) => burst(x, y);
 function burst(x, y){
   if (reduce) return;
   const cols = ['#2340FF', '#FFC21A', '#ff5fa2', '#3de1ff', '#ff7a1a'];
@@ -255,7 +256,11 @@ ${footer()}`;
       $$('[data-scroll]', sh).forEach(a => a.addEventListener('click', e => { e.preventDefault(); sh.innerHTML = ''; document.getElementById(a.dataset.scroll).scrollIntoView({ behavior:'smooth' }); }));
     };
     railButtons('#vrail', '[data-rail]', 'rail');
-    calculator(); $('#dq').onclick = domainQuiz;
+    calculator(); $('#dq').onclick = domainQuiz; bindRSVP();
+    if (!reduce && matchMedia('(pointer:fine)').matches) $$('.hero .btn, .final .btn').forEach(b => {
+      b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.18}px,${(e.clientY - r.top - r.height / 2) * 0.28}px)`; });
+      b.addEventListener('pointerleave', () => b.style.transform = '');
+    });
     railButtons('#srail', '[data-rail2]', 'rail2');
     // count the stats up once they come into view
     const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); countUp(e.target); }), { threshold:.6 });
@@ -284,8 +289,23 @@ function boardRow(b, rank, me){
   const d = b[3], cls = d > 0 ? 'up' : d < 0 ? 'down' : 'flat', sym = d > 0 ? '▲' + d : d < 0 ? '▼' + (-d) : '–';
   return `<div class="lrow${me ? ' me' : ''}"><span class="r">${rank}</span><span class="av" style="background:${avc(b[0])}">${initials(b[0])}</span><span class="who"><b>${esc(b[0])}</b><span>${esc(b[1])}</span></span><span class="p">${inr(b[2])}</span><span class="dlt ${cls}">${sym}</span></div>`;
 }
+function icsFor(s){
+  const mon = { Dec:12, Jan:1 }[s.m] || 12, yr = mon === 12 ? 2026 : 2027;
+  const m = s.time.match(/(\d+):(\d+)\s*(am|pm)/i); let hh = m ? +m[1] % 12 + (/pm/i.test(m[3]) ? 12 : 0) : 19, mm = m ? +m[2] : 0;
+  const ist = new Date(Date.UTC(yr, mon - 1, +s.d, hh, mm) - 330 * 60000), end = new Date(ist.getTime() + 3600000);
+  const f = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Brandlifto//Sessions//EN', 'BEGIN:VEVENT', 'UID:' + s.d + s.m + '@brandlifto.in', 'DTSTAMP:' + f(new Date()), 'DTSTART:' + f(ist), 'DTEND:' + f(end), 'SUMMARY:' + s.t + ' (Brandlifto)', 'DESCRIPTION:With ' + s.who + ', ' + s.role, 'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', 'DESCRIPTION:Reminder', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+}
+function bindRSVP(){
+  $$('[data-rsvp]').forEach(b => b.onclick = () => {
+    const s = SESSIONS[+b.dataset.rsvp];
+    if (s.live) { toast('Joining the live room…', 'radio'); return; }
+    if (b.dataset.done) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([icsFor(s)], { type: 'text/calendar' })); a.download = 'brandlifto-session-' + s.d + s.m.toLowerCase() + '.ics'; document.body.appendChild(a); a.click(); a.remove(); toast('Calendar file saved', 'calendar'); return; }
+    b.dataset.done = '1'; b.innerHTML = ic('calendar', 15) + ' Add to calendar'; b.className = 'btn btn-ink btn-sm'; toast('Registered. Seat saved for you.', 'check');
+  });
+}
 function sessRow(s){
-  return `<div class="sess${s.live ? ' live' : ''}"><div class="date"><b>${s.d}</b><span>${s.m}</span></div><div style="display:grid;gap:4px">${s.live ? '<span class="chip live" style="justify-self:start">Live now</span>' : `<span class="tiny">${s.day} · ${esc(s.time)} · ${esc(s.seats)}</span>`}<h4>${esc(s.t)}</h4><span class="tiny">${esc(s.who)}, ${esc(s.role)}</span></div><button class="btn ${s.live ? 'btn-ink' : 'btn-line'} btn-sm" data-rsvp>${s.live ? 'Join' : 'Register'}</button></div>`;
+  return `<div class="sess${s.live ? ' live' : ''}"><div class="date"><b>${s.d}</b><span>${s.m}</span></div><div style="display:grid;gap:4px">${s.live ? '<span class="chip live" style="justify-self:start">Live now</span>' : `<span class="tiny">${s.day} · ${esc(s.time)} · ${esc(s.seats)}</span>`}<h4>${esc(s.t)}</h4><span class="tiny">${esc(s.who)}, ${esc(s.role)}</span></div><button class="btn ${s.live ? 'btn-ink' : 'btn-line'} btn-sm" data-rsvp="${SESSIONS.indexOf(s)}">${s.live ? 'Join' : 'Register'}</button></div>`;
 }
 function footer(){
   return `<footer class="site"><div class="cols">
@@ -475,6 +495,20 @@ function palette(){
   };
   return sc;
 }
+function shareTo(k){
+  const url = refURL(), text = 'I am a Brandlifto Campus Ambassador. Join free with my link and we both win:';
+  const e = encodeURIComponent;
+  const links = {
+    whatsapp: 'https://wa.me/?text=' + e(text + ' ' + url),
+    xlogo: 'https://twitter.com/intent/tweet?text=' + e(text) + '&url=' + e(url),
+    linkedin: 'https://www.linkedin.com/sharing/share-offsite/?url=' + e(url),
+    mail: 'mailto:?subject=' + e('Join the Brandlifto Campus Ambassador Program') + '&body=' + e(text + '\n' + url)
+  };
+  if (k === 'qr') return qrModal();
+  if (k === 'instagram') { paintMascots(); return setTimeout(shareStory, 150); }
+  if (navigator.share && matchMedia('(pointer:coarse)').matches && k !== 'mail') { navigator.share({ title: 'Brandlifto', text, url }).catch(() => {}); return; }
+  const a = document.createElement('a'); a.href = links[k]; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+}
 function copyLink(){
   const url = 'https://' + BRAND.site + '/r/' + ME.slug;
   const ok = () => toast('Referral link copied', 'link');
@@ -527,8 +561,9 @@ ROUTES.dashboard = {
     drawChart($('#chart'));
     Scenes.medals($('#m3d'), [LEAGUES[2]], { tilt:true });
     $('#copy1').onclick = copyLink; $('#copy2').onclick = copyLink; $('#chest1').onclick = chest; $('#story1').onclick = () => { paintMascots(); setTimeout(shareStory, 150); };
+    if (!reduce) $$('.kpi .v').forEach(v => { const txt = v.textContent, m = txt.match(/^(\D*)([\d,]+)(.*)$/); if (!m) return; const end = +m[2].replace(/,/g, ''), t0 = performance.now(); const f = t => { const p = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - p, 4); v.textContent = m[1] + inr(Math.round(end * e)) + m[3]; if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
     tour();
-    $$('[data-share]').forEach(b => b.onclick = () => b.dataset.share === 'qr' ? qrModal() : toast('Opens ' + b.getAttribute('aria-label').replace('Share via ', '') + ' with your link and caption', 'share'));
+    $$('[data-share]').forEach(b => b.onclick = () => shareTo(b.dataset.share));
     bindTaskOpeners();
   }
 };
@@ -612,14 +647,16 @@ ROUTES.tasks = {
       <div class="card s4 kpi"><span class="l"><span class="ico">${ic('clock', 18)}</span>In review</span><span class="v num">${TASKS.filter(t => t.status === 'submitted').length}</span><span class="d muted">usually approved within 24 h</span></div>
       <div class="card s4 kpi"><span class="l"><span class="ico">${ic('check', 18)}</span>Completed this season</span><span class="v num">${ME.tasksDone}</span><span class="d up">+${ME.week} points this week</span></div>
     </div>
-    <div class="toolbar"><div class="seg" role="group" aria-label="Filter tasks">${filters.map(f => `<button aria-pressed="${f === taskFilter}" data-f="${f}">${f}</button>`).join('')}</div><span class="tiny">New tasks drop every Monday at 10 am.</span></div>
+    <div class="toolbar"><div class="seg" role="group" aria-label="Filter tasks">${filters.map(f => `<button aria-pressed="${f === taskFilter}" data-f="${f}">${f}</button>`).join('')}</div><label class="sortsel"><span class="tiny">Sort</span><select class="input" id="tsort" aria-label="Sort tasks"><option value="due">Closing soon</option><option value="pts">Most points</option><option value="easy">Easiest first</option></select></label></div>
     <div class="tgrid" id="tgrid"></div>`;
   },
-  mount(){ drawTasks(); $$('[data-f]').forEach(b => b.onclick = () => { taskFilter = b.dataset.f; $$('[data-f]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); drawTasks(); }); }
+  mount(){ drawTasks(); $('#tsort').onchange = drawTasks; $$('[data-f]').forEach(b => b.onclick = () => { taskFilter = b.dataset.f; $$('[data-f]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); drawTasks(); }); }
 };
 function drawTasks(){
   const f = taskFilter;
-  const list = TASKS.filter(t => f === 'All' || t.type === f || (f === 'In review' && t.status === 'submitted') || (f === 'Done' && t.status === 'approved'));
+  const srt = ($('#tsort') || {}).value || 'due', rank = { Easy:0, Medium:1, Hard:2 };
+  const list = TASKS.filter(t => f === 'All' || t.type === f || (f === 'In review' && t.status === 'submitted') || (f === 'Done' && t.status === 'approved'))
+    .slice().sort((a, b) => srt === 'pts' ? b.pts - a.pts : srt === 'easy' ? rank[a.diff] - rank[b.diff] || a.due - b.due : a.due - b.due);
   $('#tgrid').innerHTML = list.map(t => {
     const d = dom(t.domain);
     return `<button class="tcard" data-task="${t.id}" style="--h:${d.hue}"><div class="top"><span class="g">${ic(d.icon, 20)}</span>${statusChip(t)}</div><h3>${esc(t.title)}</h3><span class="tiny">${esc(d.name)} · ${esc(t.diff)} · proof: ${esc(t.proof)}</span>
@@ -809,7 +846,7 @@ ROUTES.leaderboard = {
         <div style="display:flex;gap:22px;flex-wrap:wrap;align-items:center"><div class="ring" style="--p:${100 - ME.percentile}"><div><b style="font-size:22px">#${inr(ME.rank)}</b><span class="tiny">of 9,800</span></div></div><div style="display:grid;gap:10px;flex:1;min-width:200px">${[['Points', inr(ME.points)], ['To rank 1,000', '520 pts'], ['To Diamond (top 122)', inr(ME.nextLeague.pointsTo) + ' pts'], ['This week', '+' + ME.week + ' pts']].map(r => `<div style="display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line2);padding-bottom:8px"><span class="muted">${r[0]}</span><b class="num">${r[1]}</b></div>`).join('')}</div></div>
         <p class="tiny">Ranks lock on 15 Jan 2027. Ties are broken by who reached the score first.</p></div>
     </div>
-    <div class="card"><div class="toolbar" style="margin-bottom:12px"><div class="seg" role="group" aria-label="Scope">${['National', 'My college', 'Marketing', 'This week'].map(s => `<button aria-pressed="${s === lbScope}" data-s="${s}">${s}</button>`).join('')}</div><span class="tiny" id="lbcap">Showing the national top 12</span></div>
+    <div class="card"><div class="toolbar" style="margin-bottom:12px"><div class="seg" role="group" aria-label="Scope">${['National', 'My college', 'Marketing', 'This week'].map(s => `<button aria-pressed="${s === lbScope}" data-s="${s}">${s}</button>`).join('')}</div><span class="tiny" id="lbcap">Showing the national top 12</span><label class="lbsearch">${ic('search', 16)}<input id="lbq" placeholder="Find a name or college" aria-label="Find a name or college"></label></div>
       <div class="scroll"><table class="table"><thead><tr><th>Rank</th><th>Ambassador</th><th class="hide-sm">League</th><th class="p">Points</th><th class="p">Week</th></tr></thead><tbody id="lbt"></tbody></table></div>
       <div class="mypin lg" data-lg-strength="0"><span class="avatar">${ME.initials}</span><span><b>You · #${inr(ME.rank)}</b><span class="tiny" style="display:block">520 points behind rank 1,000</span></span><a class="btn btn-ink btn-sm" href="#tasks">Earn points</a></div>
     </div>`;
@@ -821,9 +858,10 @@ ROUTES.leaderboard = {
       if (lbScope === 'This week') rows = rows.map((r, i) => [r[0], r[1], Math.round(r[2] / 14 * (0.55 + ((i * 37) % 10) / 10)), r[3], r[4]]).sort((a, b) => b[2] - a[2]).map((r, i) => [...r, i + 1]);
       $('#lbcap').textContent = { 'National':'Showing the national top 12', 'My college':'Graphic Era University · 4 ambassadors', 'Marketing':'Top of the Marketing domain', 'This week':'Points earned since Monday' }[lbScope];
       if (lbScope === 'Marketing') rows = rows.filter((_, i) => i % 2 === 0).map((r, i) => [...r.slice(0, 5), i + 1]);
+      const q = ($('#lbq') || {}).value?.trim().toLowerCase(); if (q) rows = rows.filter(r => (r[0] + ' ' + r[1]).toLowerCase().includes(q));
       $('#lbt').innerHTML = rows.map(r => { const d = r[3], me = r[0] === 'Aanya Kapoor'; return `<tr class="${me ? 'me' : ''}"><td class="r">${r[5]}</td><td><span class="person"><span class="av" style="background:${avc(r[0])}">${initials(r[0])}</span><span><b style="display:block">${esc(r[0])}</b><span class="tiny">${esc(r[1])}</span></span></span></td><td class="hide-sm"><span class="chip" style="background:color-mix(in srgb,${LEAGUES.find(l => l.name === r[4]).color} 22%,transparent);color:var(--ink)">${r[4]}</span></td><td class="p">${inr(r[2])}</td><td class="p ${d > 0 ? 'up' : d < 0 ? 'down' : 'flat'}">${d > 0 ? '▲' + d : d < 0 ? '▼' + (-d) : '–'}</td></tr>`; }).join('');
     };
-    draw();
+    draw(); $('#lbq').oninput = () => { draw(); if (!$('#lbt').children.length) $('#lbt').innerHTML = '<tr><td colspan="5" class="muted" style="text-align:center;padding:24px">Nobody by that name in this view.</td></tr>'; };
     $$('[data-s]').forEach(b => b.onclick = () => { lbScope = b.dataset.s; $$('[data-s]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); });
   }
 };
@@ -877,7 +915,7 @@ ROUTES.sessions = {
       <div class="card s4" style="align-self:start"><div class="ch"><h2>December 2026</h2></div><div class="cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<span class="dw">${d}</span>`).join('')}${days.join('')}</div><p class="tiny" style="margin-top:14px">Dots are sessions. Registered sessions are added to your Google Calendar with a reminder an hour before.</p></div>
     </div>`;
   },
-  mount(){ $$('[data-rsvp]').forEach(b => b.onclick = () => { if (b.textContent === 'Join') { toast('Joining the live room…', 'radio'); return; } b.textContent = 'Registered'; b.className = 'btn btn-ink btn-sm'; toast('Registered. Reminder set for an hour before.', 'calendar'); }); }
+  mount(){ bindRSVP(); }
 };
 
 /* ============ profile ============ */
@@ -885,7 +923,7 @@ ROUTES.profile = {
   title:'Profile', portal:true,
   render(){
     const badges = [['First task', 'tasks', '#2340FF', 1], ['7-day streak', 'flame', '#FF7A1A', 1], ['Gold league', 'trophy', '#E7B53C', 1], ['Course finisher', 'book', '#12B886', 1], ['Event host', 'ticket', '#FF5FA2', 0], ['50 sign-ups', 'users', '#9B5CFF', 0], ['Diamond', 'spark', '#00B3E6', 0], ['Top 10', 'award', '#0a0b14', 0]];
-    return `<div class="card"><div class="profilehead"><div class="bigav">${ME.initials}</div><div style="display:grid;gap:6px"><h2 class="d2" style="font-size:clamp(1.5rem,3vw,2.2rem)">${esc(ME.first + ' ' + ME.last)}</h2><span class="muted">${esc(ME.year)} · ${esc(ME.college)}, ${esc(ME.city)}</span><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip cobalt">${esc(ME.domain)}</span><span class="chip lime">Gold league</span><span class="chip mono">${esc(ME.id)}</span></div></div><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-line btn-sm" id="edit">${ic('edit', 16)} Edit profile</button><button class="btn btn-ink btn-sm" id="pdf">${ic('file', 16)} Export resume</button></div></div></div>
+    return `<div class="card"><div class="profilehead"><div class="bigav">${ME.initials}</div><div style="display:grid;gap:6px"><h2 class="d2" style="font-size:clamp(1.5rem,3vw,2.2rem)">${esc(ME.first + ' ' + ME.last)}</h2><span class="muted">${esc(ME.year)} · ${esc(ME.college)}, ${esc(ME.city)}</span><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip cobalt">${esc(ME.domain)}</span><span class="chip lime">Gold league</span><span class="chip mono">${esc(ME.id)}</span></div></div><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-line btn-sm" id="edit">${ic('edit', 16)} Edit profile</button><button class="btn btn-ink btn-sm" id="pdf">${ic('download', 16)} Export resume</button></div></div></div>
     <div class="g12">
       <div class="card s7"><div class="ch"><h2>Auto-built resume</h2><span class="tiny">Updates as tasks are approved</span></div>
         <div class="resume" style="transform:none;box-shadow:none;border:0;padding:0">${[['Role', 'Campus Ambassador, ' + BRAND.name + ' (' + BRAND.season + ')'], ['Impact', ME.referrals + ' verified sign-ups · ' + inr(ME.clicks) + ' link clicks · rank #' + inr(ME.rank) + ' of 9,800 (top ' + ME.percentile + '%)'], ['Projects', 'Open-source bug fix (merged) · notice-board poster (in review) · 7-day referral sprint (in progress)'], ['Learning', 'Ambassador 101 · Growth on ₹0 (in progress)'], ['Skills', 'Copywriting · A/B testing · event hosting · Canva']].map(r => `<div class="rl" style="grid-template-columns:96px 1fr"><span class="tiny">${r[0]}</span><b style="font:600 15px var(--ft)">${esc(r[1])}</b></div>`).join('')}</div></div>
@@ -894,7 +932,20 @@ ROUTES.profile = {
       <div class="card s5"><div class="ch"><h2>Payout details</h2><span class="chip green">Verified</span></div><div class="review"><div><span>UPI ID</span><b class="mono">aanya••••@okaxis</b></div><div><span>Ship merch to</span><b>Dehradun, Uttarakhand 248001</b></div><div><span>Domain switch</span><b>1 left this season</b></div></div></div>
     </div>`;
   },
-  mount(){ $('#edit').onclick = () => toast('Opens the profile editor', 'edit'); $('#pdf').onclick = () => toast('Resume PDF ready (prototype)', 'file'); }
+  mount(){
+    $('#pdf').onclick = () => download(resumeCanvas(), 'brandlifto-resume-' + ME.slug + '.png');
+    $('#edit').onclick = () => {
+      openModal(`<div class="mh"><h3>Edit profile</h3><button class="iconbtn" data-x aria-label="Close">${ic('x')}</button></div>
+        <form id="pf" style="display:grid;gap:14px"><div class="grid2"><div class="field"><label for="p-first">First name</label><input class="input" id="p-first" value="${esc(ME.first)}"></div><div class="field"><label for="p-last">Last name</label><input class="input" id="p-last" value="${esc(ME.last)}"></div></div>
+        <div class="field"><label for="p-college">College</label><input class="input" id="p-college" value="${esc(ME.college)}" list="colleges2"><datalist id="colleges2">${COLLEGES.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
+        <div class="grid2"><div class="field"><label for="p-city">City</label><input class="input" id="p-city" value="${esc(ME.city)}"></div><div class="field"><label for="p-dom">Domain <span class="tiny">(1 switch left)</span></label><select class="input" id="p-dom">${DOMAINS.map(d => `<option ${d.name === ME.domain ? 'selected' : ''}>${d.name}</option>`).join('')}</select></div></div>
+        <p class="err" id="perr" hidden>Name and college can't be empty.</p>
+        <div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn btn-line" data-x>Cancel</button><button class="btn btn-cobalt" type="submit">Save changes</button></div></form>`);
+      $('#pf').onsubmit = e => { e.preventDefault(); const v = id => $('#' + id).value.trim(); if (!v('p-first') || !v('p-college')) { $('#perr').hidden = false; return; }
+        Object.assign(ME, { first: v('p-first'), last: v('p-last'), college: v('p-college'), city: v('p-city'), domain: v('p-dom') }); ME.initials = (ME.first[0] + (ME.last[0] || '')).toUpperCase();
+        closeModal(); route(); toast('Profile saved'); };
+    };
+  }
 };
 
 /* ============ organiser console ============ */
@@ -949,6 +1000,19 @@ function shareStory(){
   openModal(`<div class="mh"><h3>Share your rank</h3><button class="iconbtn" data-x aria-label="Close">${ic('x')}</button></div><div class="shareprev"><img src="${c.toDataURL('image/png')}" alt="Your story card: rank, points, league and referral QR"><div style="display:grid;gap:12px"><p class="muted">A ready-made Instagram story with your rank, league and a working referral QR. Post it and every scan counts for you.</p><button class="btn btn-ink" id="stdl">${ic('download', 18)} Download PNG</button><button class="btn btn-line" id="stcp">${ic('link', 18)} Copy caption</button></div></div>`);
   $('#stdl').onclick = () => download(c, 'brandlifto-story-' + ME.slug + '.png');
   $('#stcp').onclick = () => { const t = 'I am a Brandlifto Campus Ambassador at ' + ME.college + '. Join free with my link: ' + refURL() + ' #BrandliftoCA27'; try { navigator.clipboard.writeText(t).then(() => toast('Caption copied'), () => toast('Caption copied')); } catch (e) { toast('Caption copied'); } };
+}
+function resumeCanvas(){
+  const W = 1240, H = 1754, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#2340FF'; g.fillRect(0, 0, W, 300);
+  g.fillStyle = '#fff'; g.font = '700 76px Unbounded'; g.fillText(ME.first + ' ' + ME.last, 90, 150);
+  g.font = '500 32px "Instrument Sans"'; g.fillText(ME.year + ' · ' + ME.college + ', ' + ME.city, 90, 215);
+  g.fillStyle = '#FFC21A'; g.fillText('Campus Ambassador, Brandlifto · ' + BRAND.season, 90, 260);
+  const rows = [['Impact', ME.referrals + ' verified sign-ups · ' + inr(ME.clicks) + ' link clicks · rank #' + inr(ME.rank) + ' of 9,800 (top ' + ME.percentile + '%)'], ['Projects', 'Open-source bug fix (merged) · notice-board poster · 7-day referral sprint'], ['Learning', 'Ambassador 101 · Growth marketing on a ₹0 budget'], ['Skills', 'Copywriting · A/B testing · event hosting · Canva'], ['Verify', BRAND.site + '/v/' + ME.id]];
+  let y = 420;
+  rows.forEach(r => { g.fillStyle = '#6c6f85'; g.font = '600 28px "Instrument Sans"'; g.fillText(r[0].toUpperCase(), 90, y); g.fillStyle = '#0a0b14'; g.font = '500 34px "Instrument Sans"';
+    const words = r[1].split(' '); let line = '', yy = y + 50; words.forEach(w => { if (g.measureText(line + w).width > 1040) { g.fillText(line, 90, yy); line = ''; yy += 46; } line += w + ' '; }); g.fillText(line, 90, yy); y = yy + 90; });
+  drawQR(g, 'https://' + BRAND.site + '/v/' + ME.id, 890, 1380, 260);
+  return c;
 }
 function certCanvas(){
   const W = 2000, H = 1414, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
@@ -1091,6 +1155,7 @@ function lifto(){
 }
 
 /* ============ start ============ */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 route();
 lifto();
 {

@@ -211,7 +211,7 @@
     const toWorld = e => { const b = renderer.domElement.getBoundingClientRect(); ndc.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(ndc, cam); ray.ray.intersectPlane(plane, hit); return hit.clone(); };
     const onCard = e => { toWorld(e); return ray.intersectObject(glass, false).length > 0; };
     const cv = renderer.domElement;
-    cv.addEventListener('pointerdown', e => { if (!onCard(e)) return; drag = true; moved = 0; lastX = e.clientX; grab.copy(toWorld(e)).sub(pts[N]); cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+    cv.addEventListener('pointerdown', e => { if (!onCard(e)) return; blobs.forEach((b, i) => setTimeout(() => { if (b.userData.rig.hop <= 0) b.userData.rig.hop = 1; }, i * 70)); drag = true; moved = 0; lastX = e.clientX; grab.copy(toWorld(e)).sub(pts[N]); cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
     cv.addEventListener('pointermove', e => {
       if (!drag) {
         const overCard = onCard(e);
@@ -223,7 +223,7 @@
       const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx);
       spinV += Math.tanh(dx / 40) * 0.05;               // weighted: a full-width drag turns it about 140 degrees
     });
-    const up = e => { if (!drag) return; drag = false; target = null; cv.style.cursor = ''; if (moved < 6) rest = rest ? 0 : Math.PI; };
+    const up = e => { if (!drag) return; drag = false; target = null; cv.style.cursor = ''; if (moved < 6) { rest = rest ? 0 : Math.PI; if (window.burst) window.burst(e.clientX, e.clientY); } };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 
     let running = true, t0 = performance.now(), ready = false;

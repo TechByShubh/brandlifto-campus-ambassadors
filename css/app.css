@@ -782,6 +782,13 @@ body.auth #liftobtn,body.auth #liftop{display:none}
 #tour .tip .who img{width:52px;height:52px}
 #tour .tip .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 
+.sortsel{display:flex;align-items:center;gap:8px}
+.sortsel .input{height:40px;width:auto;padding-right:40px;font-size:14px;font-weight:600;border-radius:999px;background-position:calc(100% - 20px) 17px,calc(100% - 14px) 17px}
+.lbsearch{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:999px;background:var(--bg2);color:var(--ink3);flex:0 1 260px}
+.lbsearch input{border:0;background:none;outline:0;font-size:15px;width:100%;color:var(--ink)}
+.skip{position:fixed;left:12px;top:-60px;z-index:300;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;transition:top .2s}
+.skip:focus{top:12px}
+
 /* QA round fixes */
 @media(max-width:1180px){.s4full{grid-column:span 12}.s4full .cert{max-width:520px}}
 @media(max-width:560px){.resume .rl{grid-template-columns:1fr auto;gap:6px 10px}.resume .rl>.tiny{grid-column:1/-1}.stamp{font-size:11px;padding:5px 8px}}
@@ -789,3 +796,6 @@ body.auth #liftobtn,body.auth #liftop{display:none}
 a.notif{color:inherit;transition:background .2s}
 a.notif:hover{background:color-mix(in srgb,var(--card) 90%,transparent)}
 .drop.bad{border-color:var(--red)}
+body.portal #liftobtn span{display:none}
+body.portal #liftobtn{width:58px;padding:0;justify-content:center}
+body.portal .content{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
