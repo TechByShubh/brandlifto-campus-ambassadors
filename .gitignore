@@ -6,3 +6,4 @@ assets/*
 !assets/work-*.jpg
 !assets/credits.json
 .impeccable/
+!assets/og.jpg

@@ -1,10 +1,11 @@
 /* All sample content for the prototype lives here. Rename the programme in BRAND and every page follows. */
 window.BRAND = {
-  name: 'Prism',
+  name: 'Brandlifto',
   program: 'Campus Ambassador Program',
   season: 'Season 2027',
   closes: '15 Jan 2027',
-  email: 'ambassadors@prism.example',
+  email: 'info@brandlifto.in',
+  site: 'brandlifto.in',
   phone: '+91 55550 12345'
 };
 
@@ -37,7 +38,7 @@ window.STEPS = [
 
 window.MILESTONES = [
   { at:10, cash:0, title:'Official certificate', d:'Verified ambassador certificate with a QR you can link on LinkedIn.' },
-  { at:20, cash:500, title:'₹500 + welcome kit', d:'Cash to your UPI within 7 working days, plus the Prism welcome kit.' },
+  { at:20, cash:500, title:'₹500 + welcome kit', d:'Cash to your UPI within 7 working days, plus the Brandlifto welcome kit.' },
   { at:30, cash:700, title:'₹700 + surprise gift', d:'A curated gift sent to your door.' },
   { at:50, cash:2000, title:'₹2,000 + premium gift', d:'Guaranteed, no lucky draw.' },
   { at:100, cash:5000, title:'₹5,000 + grand prize entry', d:'Top tier. The grand prize is revealed after you join.' }
@@ -65,14 +66,14 @@ window.STATS = [
 ];
 
 window.TASKS = [
-  { id:1, title:'Post the season launch reel on Instagram', type:'Weekly', domain:'media', pts:150, due:2, diff:'Easy', status:'open', proof:'Post link', d:'Share the official launch reel on your Instagram feed (not story) with #PrismCA27 and tag @prism. Keep it up for 7 days.' },
+  { id:1, title:'Post the season launch reel on Instagram', type:'Weekly', domain:'media', pts:150, due:2, diff:'Easy', status:'open', proof:'Post link', d:'Share the official launch reel on your Instagram feed (not story) with #BrandliftoCA27 and tag @brandlifto. Keep it up for 7 days.' },
   { id:2, title:'Run a 7-day referral sprint', type:'Special', domain:'marketing', pts:600, due:6, diff:'Hard', status:'progress', progress:0.62, proof:'Auto-tracked', d:'Get 15 verified registrations through your link in 7 days. Progress is tracked automatically from your referral link.' },
   { id:3, title:'Host a 15-minute info session', type:'Special', domain:'events', pts:450, due:9, diff:'Medium', status:'open', proof:'Photos + attendance', d:'Book a classroom or club slot and walk at least 25 students through the programme. Upload two photos and the attendance sheet.' },
   { id:4, title:'Design a poster for your notice board', type:'Weekly', domain:'creatives', pts:200, due:3, diff:'Medium', status:'submitted', proof:'Image upload', d:'Use the brand kit to make an A3 poster with your referral QR. Print it and pin it on an official board.' },
   { id:5, title:'Daily check-in quiz', type:'Daily', domain:'all', pts:20, due:0.4, diff:'Easy', status:'open', proof:'In-app', d:'Five quick questions about this week\'s lesson. Builds your streak.' },
   { id:6, title:'Partner with two college clubs', type:'Special', domain:'outreach', pts:500, due:12, diff:'Hard', status:'open', proof:'Letter or MoU', d:'Get two registered clubs to co-promote the programme. Upload a signed note from each club head.' },
   { id:7, title:'Fix a bug on the open-source site', type:'Weekly', domain:'web', pts:300, due:5, diff:'Medium', status:'approved', proof:'Pull request link', d:'Pick any issue tagged good-first-issue on the programme repo and open a pull request.' },
-  { id:8, title:'Write a 300-word campus feature', type:'Weekly', domain:'media', pts:180, due:4, diff:'Easy', status:'rejected', feedback:'Great angle! Please add two quotes from students and resubmit.', proof:'Doc link', d:'Write about a student project on your campus for the Prism blog.' },
+  { id:8, title:'Write a 300-word campus feature', type:'Weekly', domain:'media', pts:180, due:4, diff:'Easy', status:'rejected', feedback:'Great angle! Please add two quotes from students and resubmit.', proof:'Doc link', d:'Write about a student project on your campus for the Brandlifto blog.' },
   { id:9, title:'Share the WhatsApp poster in 3 groups', type:'Daily', domain:'marketing', pts:40, due:0.7, diff:'Easy', status:'open', proof:'Screenshots', d:'Post the official poster in three class or club groups.' },
   { id:10, title:'Interview a past ambassador', type:'Special', domain:'media', pts:400, due:10, diff:'Medium', status:'open', proof:'Video link', d:'Record a 3-minute conversation with a Season 2026 ambassador from your region.' }
 ];

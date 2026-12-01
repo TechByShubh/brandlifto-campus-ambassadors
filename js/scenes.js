@@ -16,7 +16,7 @@
     panel(14, 5, 0xffffff, 3.2, [0, 10, 2], [0, 0, 0]);
     panel(3, 12, 0xffffff, 2.2, [-10, 1, 3], [0, 0, 0]);
     panel(3, 12, 0xffffff, 1.6, [10, 2, -2], [0, 0, 0]);
-    panel(6, 3, 0xd6ff3d, 1.8, [6, -6, 6], [0, 0, 0]);
+    panel(6, 3, 0xffc21a, 1.8, [6, -6, 6], [0, 0, 0]);
     panel(6, 3, 0xff5fa2, 1.6, [-7, -5, -6], [0, 0, 0]);
     panel(8, 4, 0x8fa0ff, 1.4, [0, -2, 11], [0, 0, 0]);
     const rt = pm.fromScene(s, 0.035);
@@ -43,18 +43,19 @@
     // slot for the clip
     g.fillStyle = 'rgba(10,12,40,.55)'; rr(g, W / 2 - 90, 58, 180, 30, 15); g.fill();
     // header
-    g.fillStyle = '#ffffff'; g.font = '700 64px Unbounded, sans-serif'; g.textBaseline = 'alphabetic';
-    g.fillText(BRAND.name, 80, 220);
+    g.fillStyle = '#ffffff'; g.font = '700 60px Unbounded, sans-serif'; g.textBaseline = 'alphabetic';
+    g.fillText('Brand', 80, 220); const bw = g.measureText('Brand').width; g.fillStyle = '#FFC21A'; g.fillText('Lifto', 80 + bw, 220);
+    const ax = 80 + bw + g.measureText('Lifto').width + 6; g.strokeStyle = '#FFC21A'; g.lineWidth = 8; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(ax, 196); g.lineTo(ax + 26, 170); g.moveTo(ax + 8, 170); g.lineTo(ax + 26, 170); g.lineTo(ax + 26, 188); g.stroke();
     g.font = '600 30px "Instrument Sans", sans-serif'; g.textAlign = 'right';
     g.fillText('CA ' + BRAND.season.replace('Season ', ''), W - 80, 214);
     g.textAlign = 'left';
     // holographic strip
     const hg = g.createLinearGradient(80, 0, W - 80, 0);
-    ['#ff5fa2', '#ffb03a', '#d6ff3d', '#3de1ff', '#7a6bff', '#ff5fa2'].forEach((col, i, a) => hg.addColorStop(i / (a.length - 1), col));
+    ['#ff5fa2', '#ffb03a', '#FFC21A', '#3de1ff', '#7a6bff', '#ff5fa2'].forEach((col, i, a) => hg.addColorStop(i / (a.length - 1), col));
     g.fillStyle = hg; rr(g, 80, 262, W - 160, 14, 7); g.fill();
     // photo block
     const pg = g.createLinearGradient(80, 330, 420, 700);
-    pg.addColorStop(0, '#d6ff3d'); pg.addColorStop(1, '#9ef0ff');
+    pg.addColorStop(0, '#FFC21A'); pg.addColorStop(1, '#9ef0ff');
     g.fillStyle = pg; rr(g, 80, 330, 340, 380, 36); g.fill();
     g.fillStyle = '#0a0b2a'; g.font = '700 150px Unbounded, sans-serif'; g.textAlign = 'center';
     g.fillText(me.initials, 250, 580); g.textAlign = 'left';
@@ -63,7 +64,7 @@
     g.fillText('Campus', 470, 400); g.fillText('Ambassador', 470, 446);
     g.fillStyle = 'rgba(255,255,255,.72)'; g.font = '500 30px "Instrument Sans", sans-serif';
     g.fillText(me.id, 470, 520);
-    g.fillStyle = '#d6ff3d'; rr(g, 470, 580, 250, 64, 32); g.fill();
+    g.fillStyle = '#FFC21A'; rr(g, 470, 580, 250, 64, 32); g.fill();
     g.fillStyle = '#0a0b2a'; g.font = '700 30px "Instrument Sans", sans-serif'; g.fillText('● ' + me.league + ' league', 496, 623);
     // name
     g.fillStyle = '#ffffff'; g.font = '700 92px Unbounded, sans-serif';
@@ -79,12 +80,18 @@
     for (let x = 80; x < W - 80;) { s = s * 16807 % 2147483647; const w = 3 + s % 9; if (s % 3) g.fillRect(x, 1350, w, 60); x += w + 4; }
     return c;
   }
+  function drawCardQR(g, text, x, y, size){
+    const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(), cell = size / (n + 4);
+    g.fillStyle = '#fff'; rr(g, x, y, size, size, 40); g.fill(); g.fillStyle = '#0a0b2a';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect(x + (c + 2) * cell, y + (r + 2) * cell, cell + 0.6, cell + 0.6);
+  }
   function printBack(me){
     const W = 1040, H = 1480, c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
     g.fillStyle = 'rgba(10,12,40,.55)'; rr(g, W / 2 - 90, 58, 180, 30, 15); g.fill();
     g.fillStyle = '#fff'; g.font = '700 70px Unbounded, sans-serif'; g.fillText('Scan to', 80, 280); g.fillText('join my', 80, 370); g.fillText('campus', 80, 460);
-    // a decorative scan pattern (prototype only, not a working code)
+    if (window.qrcode) { g.fillStyle = '#fff'; drawCardQR(g, 'https://' + BRAND.site + '/r/' + me.slug, 50, 530, 604); g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '500 34px "Instrument Sans", sans-serif'; g.fillText(BRAND.site + '/r/' + me.slug, 80, 1290); g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '500 28px "Instrument Sans", sans-serif'; g.fillText('Every sign-up through this link counts for me.', 80, 1350); return c; }
+    // a decorative scan pattern (fallback when the QR library is unavailable)
     const x0 = 80, y0 = 560, cell = 34, n = 17; let s = 5;
     g.fillStyle = '#fff'; rr(g, x0 - 30, y0 - 30, cell * n + 60, cell * n + 60, 40); g.fill();
     g.fillStyle = '#0a0b2a';
@@ -95,7 +102,7 @@
     }
     [[0, 0], [n - 5, 0], [0, n - 5]].forEach(([i, j]) => { g.lineWidth = 14; g.strokeStyle = '#0a0b2a'; rr(g, x0 + i * cell + 7, y0 + j * cell + 7, cell * 5 - 14, cell * 5 - 14, 22); g.stroke(); g.fillRect(x0 + i * cell + 51, y0 + j * cell + 51, cell * 5 - 102, cell * 5 - 102); });
     g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '500 34px "Instrument Sans", sans-serif';
-    g.fillText('prism.example/' + me.slug, 80, 1290);
+    g.fillText(BRAND.site + '/r/' + me.slug, 80, 1290);
     g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '500 28px "Instrument Sans", sans-serif';
     g.fillText('Every sign-up through this link counts for me.', 80, 1350);
     return c;
@@ -104,7 +111,7 @@
     const c = document.createElement('canvas'); c.width = 1024; c.height = 64;
     const g = c.getContext('2d');
     g.fillStyle = '#0a0b14'; g.fillRect(0, 0, 1024, 64);
-    g.fillStyle = '#d6ff3d'; g.font = '700 30px Unbounded, sans-serif'; g.textBaseline = 'middle';
+    g.fillStyle = '#FFC21A'; g.font = '700 30px Unbounded, sans-serif'; g.textBaseline = 'middle';
     for (let x = 10; x < 1024; x += 512) g.fillText(BRAND.name.toUpperCase() + '  ·  CA 27  ·', x, 34);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; t.anisotropy = 8;
     return t;
@@ -126,14 +133,14 @@
     const key = new T.DirectionalLight(0xffffff, 2.2); key.position.set(-4, 6, 6); scene.add(key);
 
     /* the cast: mascots float around the pass (and behind it, so the glass bends them) */
-    const rim = new T.DirectionalLight(0xd6ff3d, 1.0); rim.position.set(5, 2, -5); scene.add(rim);
+    const rim = new T.DirectionalLight(0xffc21a, 1.0); rim.position.set(5, 2, -5); scene.add(rim);
     scene.add(new T.HemisphereLight(0xffffff, 0x3040ff, 0.6));
     const deco = new T.Group(); scene.add(deco);
     const CAST = [
-      ['graduate',  [-1.75, 0.75, -1.4],  0.55],
+      ['graduate',  [-1.3, 1.25, -1.6],  0.55],
       ['professor', [ 1.95, 0.55, -1.9], -0.55],
       ['coder',     [ 2.15, -1.95, -1.2], -0.6],
-      ['student',   [-3.7, 1.25, -2.6],  0.6],
+      ['student',   [-3.35, 1.7, -2.8],  0.6],
       ['designer',  [ 0.75, -3.1, -2.6], -0.2],
       ['speaker',   [-0.2,  1.85, -3.4],  0.25]
     ];
@@ -186,7 +193,7 @@
       renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix();
       visH = 2 * Math.tan(T.MathUtils.degToRad(cam.fov / 2)) * cam.position.z; visW = visH * cam.aspect;
       const wide = W >= 900;
-      cx = wide ? visW * 0.2 : 0;
+      cx = wide ? visW * 0.235 : 0;
       const s = wide ? Math.min(0.92, visH / 7.2) : Math.min(0.86, visH / 7.4);
       card.scale.setScalar(s);
       anchor.set(cx, visH / 2 + 0.6, 0);
@@ -225,12 +232,12 @@
     const ro = new ResizeObserver(layout); ro.observe(host);
     layout();
     for (let i = 0; i <= N; i++) { pts[i].set(anchor.x, anchor.y - i * segLen, 0); prev[i].copy(pts[i]); }
-    pts[N].x += 1.4; // start with a little swing
+    pts[N].x += 0.5; // start with a little swing
 
     function step(dt, time){
       const f = (dt * 60) * (dt * 60);
       for (let i = 1; i <= N; i++) {
-        const p = pts[i], v = p.clone().sub(prev[i]).multiplyScalar(0.985);
+        const p = pts[i], v = p.clone().sub(prev[i]).multiplyScalar(0.975);
         prev[i].copy(p); p.add(v); p.y -= (i === N ? 0.014 : 0.0045) * f;
         p.z = 0;
       }
@@ -280,7 +287,7 @@
     Bronze:  { base:'#b8703f', hi:'#f0b184', lo:'#6e3b1c', rib:['#c77b4a', '#2340ff'], stars:1 },
     Silver:  { base:'#b9c2cf', hi:'#ffffff', lo:'#6d7585', rib:['#c8d0dc', '#2340ff'], stars:2 },
     Gold:    { base:'#e2ac2e', hi:'#fff0a8', lo:'#8a5c0b', rib:['#e7b53c', '#2340ff'], stars:3 },
-    Diamond: { base:'#9fe9ff', hi:'#ffffff', lo:'#3aa7d6', rib:['#8fe3ff', '#d6ff3d'], stars:0 }
+    Diamond: { base:'#9fe9ff', hi:'#ffffff', lo:'#3aa7d6', rib:['#8fe3ff', '#FFC21A'], stars:0 }
   };
   function starPath(g, x, y, R, r, n){ g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, d = i % 2 ? r : R; g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } g.closePath(); }
   function arcText(g, text, cx, cy, rad, start, bottom){

@@ -1,4 +1,4 @@
-/* The Prism cast: soft vinyl-toy mascots built from primitives.
+/* The Brandlifto cast: soft vinyl-toy mascots built from primitives.
    Mascots.build(kind) -> THREE.Group with a little rig (head, arms, eyes) that Mascots.animate() moves.
    Mascots.portraits(kinds, px) -> Promise of { kind: dataURL } rendered once, for use as image sources. */
 (function(){
@@ -12,7 +12,7 @@
   const SKIN = ['#f1c7a3', '#d9a07a', '#b97a55', '#8d5a3b', '#e8b48f', '#c98b62'];
   const LOOK = {
     graduate:  { body:'#1b1f4a', hair:'#1a1210', skin:1, hairStyle:'short' },
-    student:   { body:'#d6ff3d', hair:'#2a1a12', skin:4, hairStyle:'bun' },
+    student:   { body:'#FFC21A', hair:'#2a1a12', skin:4, hairStyle:'bun' },
     professor: { body:'#8a5a3c', hair:'#f2f2f2', skin:0, hairStyle:'bald' },
     coder:     { body:'#262a40', hair:'#111111', skin:2, hairStyle:'short' },
     designer:  { body:'#ff5fa2', hair:'#3a1f14', skin:5, hairStyle:'long' },
@@ -55,7 +55,7 @@
     if (L.hairStyle === 'long') { head.add(cap(0.56, 0.02)); head.add(M(new T.CapsuleGeometry(0.3, 0.45, 8, 24), hair, [0, -0.25, -0.26], null, [1.6, 1, 0.7])); }
     if (L.hairStyle === 'curly') for (let i = 0; i < 11; i++) { const a = i / 11 * Math.PI * 2; head.add(M(new T.SphereGeometry(0.17, 16, 12), hair, [Math.cos(a) * 0.4, 0.32 + Math.sin(a * 2) * 0.05, Math.sin(a) * 0.34 - 0.08])); }
     if (L.hairStyle === 'bald') [-1, 1].forEach(s => head.add(M(new T.SphereGeometry(0.17, 16, 12), hair, [s * 0.44, 0.08, -0.1], null, [0.7, 1.1, 1.2])));
-    if (L.hairStyle === 'cap') { head.add(cap(0.55, 0.02)); const c = mat('#d6ff3d'); head.add(M(new T.SphereGeometry(0.56, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.45), c, [0, 0.06, 0])); head.add(M(new T.CylinderGeometry(0.4, 0.4, 0.04, 32, 1, false, 0, Math.PI), c, [0, 0.22, 0.32], [0.12, Math.PI / 2, 0], [1, 1, 1.1])); }
+    if (L.hairStyle === 'cap') { head.add(cap(0.55, 0.02)); const c = mat('#FFC21A'); head.add(M(new T.SphereGeometry(0.56, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.45), c, [0, 0.06, 0])); head.add(M(new T.CylinderGeometry(0.4, 0.4, 0.04, 32, 1, false, 0, Math.PI), c, [0, 0.22, 0.32], [0.12, Math.PI / 2, 0], [1, 1, 1.1])); }
 
     // arms on shoulder pivots
     const arms = [-1, 1].map(s => {
@@ -72,9 +72,9 @@
       const board = new T.Group(); board.position.set(0, 0.5, 0); board.rotation.set(-0.12, 0.6, 0.06); head.add(board);
       board.add(M(new T.CylinderGeometry(0.38, 0.42, 0.18, 32), dark));
       board.add(M(new T.BoxGeometry(1.05, 0.05, 1.05), dark, [0, 0.11, 0]));
-      board.add(M(new T.SphereGeometry(0.04, 12, 8), mat('#d6ff3d'), [0, 0.15, 0]));
-      board.add(M(new T.CylinderGeometry(0.012, 0.012, 0.5, 6), mat('#d6ff3d'), [0.5, -0.12, 0.2], [0, 0, 0.15]));
-      board.add(M(new T.ConeGeometry(0.06, 0.16, 12), mat('#d6ff3d'), [0.53, -0.42, 0.2]));
+      board.add(M(new T.SphereGeometry(0.04, 12, 8), mat('#FFC21A'), [0, 0.15, 0]));
+      board.add(M(new T.CylinderGeometry(0.012, 0.012, 0.5, 6), mat('#FFC21A'), [0.5, -0.12, 0.2], [0, 0, 0.15]));
+      board.add(M(new T.ConeGeometry(0.06, 0.16, 12), mat('#FFC21A'), [0.53, -0.42, 0.2]));
       const scroll = new T.Group(); hand(1).add(scroll); scroll.rotation.set(0.3, 0, 1.2);
       scroll.add(M(new T.CylinderGeometry(0.09, 0.09, 0.62, 20), mat('#fffaf0')));
       scroll.add(M(new T.TorusGeometry(0.1, 0.025, 8, 20), mat('#ff3b5c'), null, [Math.PI / 2, 0, 0]));
@@ -97,7 +97,7 @@
       body.add(M(new T.BoxGeometry(0.12, 0.4, 0.04), mat('#e7b53c'), [0, 0.05, 0.43], [0.1, 0, 0]));
     }
     if (kind === 'coder') {
-      const hp = metal('#d6ff3d');
+      const hp = metal('#FFC21A');
       head.add(M(new T.TorusGeometry(0.56, 0.05, 10, 40, Math.PI), hp, [0, 0.02, 0], [0, 0, 0]));
       [-1, 1].forEach(s => head.add(M(new T.CylinderGeometry(0.15, 0.15, 0.12, 24), hp, [s * 0.56, 0, 0], [0, 0, Math.PI / 2])));
       const lap = new T.Group(); lap.position.set(0, 0.86, 0.58); g.add(lap);
@@ -167,7 +167,7 @@
   function lights(scene){
     scene.add(new T.HemisphereLight(0xffffff, 0x6070ff, 0.9));
     const k = new T.DirectionalLight(0xffffff, 2.4); k.position.set(-3, 5, 6); scene.add(k);
-    const rim = new T.DirectionalLight(0xd6ff3d, 1.2); rim.position.set(4, 2, -4); scene.add(rim);
+    const rim = new T.DirectionalLight(0xffc21a, 1.2); rim.position.set(4, 2, -4); scene.add(rim);
   }
 
   /* render each mascot once to a transparent PNG */

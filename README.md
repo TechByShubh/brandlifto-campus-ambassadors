@@ -1,4 +1,4 @@
-# Prism Campus Ambassador Program (UI prototype)
+# Brandlifto Campus Ambassador Program (UI prototype)
 
 A clickable prototype of a campus ambassador platform: a public site and the student portal behind it.
 
@@ -15,7 +15,7 @@ A clickable prototype of a campus ambassador platform: a public site and the stu
 ## Notes
 - All names, numbers, partners, stories and people are **sample content** for the prototype.
 - Liquid glass refraction is real (SVG displacement inside `backdrop-filter`) in Chrome and Edge; Safari and Firefox show frosted glass instead.
-- The brand name lives in one place, `js/data.js` → `BRAND`.
+- The brand name lives in one place, `js/data.js` → `BRAND` (currently Brandlifto).
 - Photos are from Wikimedia Commons under Creative Commons licences; credits are in the site footer and `assets/credits.json`.
 
 Static HTML, CSS and JavaScript with three.js from a CDN. No build step.

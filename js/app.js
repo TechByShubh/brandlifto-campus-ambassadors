@@ -4,7 +4,7 @@ const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const inr = n => Number(n).toLocaleString('en-IN');
-const AVC = ['#d6ff3d', '#9ef0ff', '#ffb3d4', '#ffc08a', '#c9b8ff', '#a8f0c6'];
+const AVC = ['#FFC21A', '#9ef0ff', '#ffb3d4', '#ffc08a', '#c9b8ff', '#a8f0c6'];
 const avc = s => AVC[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % AVC.length];
 const initials = n => n.split(' ').map(w => w[0]).slice(0, 2).join('');
 const dom = k => DOMAINS.find(d => d.key === k) || { name:'All domains', icon:'spark', hue:'#2340FF' };
@@ -18,7 +18,7 @@ function toast(msg, icon){
 }
 function burst(x, y){
   if (reduce) return;
-  const cols = ['#2340FF', '#d6ff3d', '#ff5fa2', '#3de1ff', '#ff7a1a'];
+  const cols = ['#2340FF', '#FFC21A', '#ff5fa2', '#3de1ff', '#ff7a1a'];
   for (let i = 0; i < 26; i++) {
     const d = document.createElement('i'); d.className = 'burst'; d.style.background = cols[i % 5];
     d.style.left = x + 'px'; d.style.top = y + 'px'; document.body.appendChild(d);
@@ -43,12 +43,13 @@ addEventListener('keydown', e => {
 });
 
 /* logo mark: a prism splitting a beam */
-const mark = '<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M1.5 18.2 12.6 15.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M16 4 28.5 26.5h-25z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M20 15.2 31 11.5" stroke="#ff5fa2" stroke-width="2.2" stroke-linecap="round"/><path d="M20.6 17 31 16.4" stroke="#d6ff3d" stroke-width="2.2" stroke-linecap="round"/><path d="M21 18.8 31 21.2" stroke="#3de1ff" stroke-width="2.2" stroke-linecap="round"/></svg>';
-const logo = (sub) => '<a class="logo" href="#home" aria-label="' + esc(BRAND.name) + ' home">' + mark + '<span>' + esc(BRAND.name) + '</span>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</a>';
+const arrow = '<svg class="lift" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 12 L11 3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 3 H11 V9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const wordmark = '<span class="wm">Brand<b>Lifto' + arrow + '</b></span>';
+const logo = (sub) => '<a class="logo" href="#home" aria-label="Brandlifto home">' + wordmark + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</a>';
 
 /* the large prism illustration: a white beam in, a spectrum fan out */
 function prismArt(cls){
-  const bands = ['#ff5fa2', '#ff9a3d', '#ffe14d', '#d6ff3d', '#3de1ff', '#7a6bff'];
+  const bands = ['#ff5fa2', '#ff9a3d', '#ffe14d', '#FFC21A', '#3de1ff', '#7a6bff'];
   const fan = bands.map((c, i) => { const y1 = 150 + i * 4, y2 = 40 + i * 58; return '<path d="M250 ' + y1 + ' L600 ' + (y2 - 20) + ' L600 ' + (y2 + 38) + ' L250 ' + (y1 + 4) + 'Z" fill="' + c + '" opacity=".92"/>'; }).join('');
   return '<svg class="' + (cls || 'prismart') + '" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="pg' + cls + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient></defs>' +
     '<path d="M0 205 L205 165" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".95"/>' + fan +
@@ -74,10 +75,12 @@ function route(){
   if (window.Scenes) Scenes.disposeAll();
   closeModal();
   document.body.classList.toggle('portal', !!r.portal);
+  document.body.classList.toggle('auth', key === 'apply' || key === 'login');
   app.innerHTML = r.portal ? shell(key, r) : r.render();
   document.title = (r.title ? r.title + ' · ' : '') + BRAND.name + ' Campus Ambassadors';
   if (r.portal) mountShell();
   r.mount && r.mount();
+  paintMascots();
   Glass.scan(document);
   if (!r.keepScroll) scrollTo({ top:0, behavior:'instant' });
   if (!reduce) requestAnimationFrame(reveal);
@@ -95,7 +98,9 @@ function reveal(){
   }));
   cleanup.push(() => io.disconnect());
 }
-addEventListener('hashchange', route);
+addEventListener('hashchange', () => {
+  if (document.startViewTransition && !reduce) document.startViewTransition(route); else route();
+});
 
 /* ============ landing ============ */
 ROUTES.home = {
@@ -148,6 +153,7 @@ ROUTES.home = {
 <section class="band" id="domains" style="background:var(--bg2)"><div class="wrap">
   <div class="head"><h2 class="d2">Pick the work you want on your CV.</h2><p>Choose one of six domains when you apply. Your tasks, lessons and mentors follow your choice, and you can switch once a season.</p></div>
   <div class="domains">${DOMAINS.map(d => `<article class="dom" style="--h:${d.hue}"><img class="mascot" data-mascot="${d.mascot}" alt="" width="200" height="200"><div class="glyph">${ic(d.icon, 26)}</div><div style="display:grid;gap:10px;margin-top:auto"><h3>${esc(d.name)}</h3><p>${esc(d.blurb)}</p></div><ul>${d.tasks.map(t => `<li>${esc(t)}</li>`).join('')}</ul></article>`).join('')}</div>
+  <div class="quizcta"><img data-mascot="professor" alt=""><div><b>Not sure which one is you?</b><span class="muted">Three questions, twenty seconds.</span></div><button class="btn btn-ink" id="dq">Find my domain ${ic('arrow', 18)}</button></div>
 </div></section>
 
 <section class="band" id="academy"><div class="wrap">
@@ -160,6 +166,12 @@ ROUTES.home = {
 <section class="band" id="rewards" style="background:var(--bg2)"><div class="wrap">
   <div class="head"><h2 class="d2">Every referral moves you up a step.</h2><p>Milestones are guaranteed, not a lucky draw. Hit the number, get the reward. On top of that, the top of the leaderboard unlocks internships, stays and more.</p></div>
   <div class="stairs">${MILESTONES.map(m => `<div class="stair"><div class="at num">${m.at}<small>sign-ups</small></div><b>${esc(m.title)}</b><p>${esc(m.d)}</p></div>`).join('')}</div>
+  <div class="calc" id="calcbox">
+    <div class="cl"><h3 class="d3">How far could you go?</h3><p class="muted">Drag to set how many people sign up through your link this season.</p>
+      <input type="range" id="calc" min="0" max="150" value="42" aria-label="Sign-ups through your link">
+      <div class="cn"><b class="num" id="cn">42</b><span>sign-ups</span></div></div>
+    <div class="cr"><div class="cv"><span>Cash milestones</span><b class="num" id="cc">₹1,200</b></div><div class="cv"><span>Points from referrals</span><b class="num" id="cp">1,260</b></div><div class="cv wide"><span>Unlocked</span><b id="cu"></b></div><div class="cv wide"><span>Next</span><b id="cx"></b></div><img class="cm" data-mascot="graduate" alt=""></div>
+  </div>
   <div class="topn">${TOPN.map(t => `<div class="t"><h4>${esc(t.n)}</h4><ul>${t.perks.map(p => `<li>${ic('check', 16)}<span>${esc(p)}</span></li>`).join('')}</ul></div>`).join('')}</div>
 </div></section>
 
@@ -221,7 +233,18 @@ ${footer()}`;
     Scenes.medals($('#medals3d'), LEAGUES);
     const nav = $('#topnav'), hero = $('.hero');
     const onScroll = () => nav.classList.toggle('on-blue', scrollY < hero.offsetHeight - 70);
+    const ids = ['program', 'domains', 'academy', 'rewards', 'leaderboard', 'faq'];
+    const links = $$('.topnav .links a');
+    const onScroll2 = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      document.documentElement.style.setProperty('--p', max > 0 ? (scrollY / max).toFixed(4) : 0);
+      let cur = '';
+      ids.forEach(id => { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < innerHeight * 0.4) cur = id; });
+      links.forEach(l => l.classList.toggle('on', l.dataset.scroll === cur));
+    };
     addEventListener('scroll', onScroll, { passive:true }); onScroll();
+    addEventListener('scroll', onScroll2, { passive:true }); onScroll2();
+    cleanup.push(() => removeEventListener('scroll', onScroll2));
     cleanup.push(() => removeEventListener('scroll', onScroll));
     $$('[data-scroll]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const t = document.getElementById(a.dataset.scroll); if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); $('#sheet').innerHTML = ''; }));
     $('#burger').onclick = () => {
@@ -232,6 +255,7 @@ ${footer()}`;
       $$('[data-scroll]', sh).forEach(a => a.addEventListener('click', e => { e.preventDefault(); sh.innerHTML = ''; document.getElementById(a.dataset.scroll).scrollIntoView({ behavior:'smooth' }); }));
     };
     railButtons('#vrail', '[data-rail]', 'rail');
+    calculator(); $('#dq').onclick = domainQuiz;
     railButtons('#srail', '[data-rail2]', 'rail2');
     // count the stats up once they come into view
     const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); countUp(e.target); }), { threshold:.6 });
@@ -452,7 +476,7 @@ function palette(){
   return sc;
 }
 function copyLink(){
-  const url = 'https://prism.example/r/' + ME.slug;
+  const url = 'https://' + BRAND.site + '/r/' + ME.slug;
   const ok = () => toast('Referral link copied', 'link');
   try { navigator.clipboard.writeText(url).then(ok, ok); } catch (e) { ok(); }
 }
@@ -468,14 +492,14 @@ ROUTES.dashboard = {
     return `
 <section class="welcome">${prismArt('prismart')}
   <div><span class="chip lg lg-dark" style="color:#fff">${ic('flame', 14)} ${ME.streak}-day streak</span><h2 style="margin-top:14px">${greeting()}, ${esc(ME.first)}. You're 8 sign-ups from your next ₹2,000.</h2><p>Two tasks close in the next 3 days. The weekly stand-up is live right now.</p></div>
-  <div class="acts"><a class="btn btn-lime" href="#tasks">Do today's tasks ${ic('arrow', 18)}</a><button class="btn btn-glass lg lg-dark" id="copy1">${ic('link', 18)} Copy my link</button></div>
+  <div class="acts"><a class="btn btn-lime" href="#tasks">Do today's tasks ${ic('arrow', 18)}</a><button class="btn btn-glass lg lg-dark" id="copy1">${ic('link', 18)} Copy my link</button><button class="btn btn-glass lg lg-dark" id="chest1">${ic('gift', 18)} Daily chest</button><button class="btn btn-glass lg lg-dark" id="story1">${ic('share', 18)} Share my rank</button></div>
 </section>
 <div class="g12">
   ${[['Points earned', inr(ME.points), '+' + ME.week + ' this week', 'zap', 'up'], ['National rank', '#' + inr(ME.rank), '▲ ' + ME.rankDelta + ' places', 'trophy', 'up'], ['Verified sign-ups', ME.referrals, '+9 this week', 'users', 'up'], ['Link clicks', inr(ME.clicks), '3.2% convert', 'eye', 'flat']].map(k => `<div class="card s3 kpi"><span class="l"><span class="ico">${ic(k[3], 18)}</span>${k[0]}</span><span class="v num">${k[1]}</span><span class="d ${k[4]}">${k[2]}</span></div>`).join('')}
 
   <div class="card s8"><div class="ch"><h2>Your link, last 30 days</h2><div class="legend"><span><i style="background:var(--cobalt)"></i>Clicks</span><span><i style="background:var(--lime);outline:1.5px solid #0a0b14;outline-offset:-1.5px"></i>Sign-ups</span></div></div><div class="chart" id="chart"></div></div>
   <div class="card s4"><div class="ch"><h2>Referral link</h2><span class="chip green">${ic('check', 13)} Active</span></div>
-    <div class="reflink"><code>prism.example/r/${esc(ME.slug)}</code><button class="btn btn-ink btn-xs" id="copy2">${ic('copy', 15)} Copy</button></div>
+    <div class="reflink"><code>${esc(BRAND.site)}/r/${esc(ME.slug)}</code><button class="btn btn-ink btn-xs" id="copy2">${ic('copy', 15)} Copy</button></div>
     <div class="sharerow">${['whatsapp', 'instagram', 'linkedin', 'xlogo', 'mail', 'qr'].map(s => `<button aria-label="Share via ${s}" data-share="${s}">${ic(s, 19)}</button>`).join('')}</div>
     <div style="margin-top:18px;display:grid;gap:8px"><div style="display:flex;justify-content:space-between;font-weight:600;font-size:14px"><span>Next: ${esc(next.title)}</span><span class="num">${ME.referrals}/${next.at}</span></div><div class="bar lime"><i style="width:${pct}%"></i></div><span class="tiny">${next.at - ME.referrals} more verified sign-ups to go.</span></div>
   </div>
@@ -502,7 +526,8 @@ ROUTES.dashboard = {
   mount(){
     drawChart($('#chart'));
     Scenes.medals($('#m3d'), [LEAGUES[2]], { tilt:true });
-    $('#copy1').onclick = copyLink; $('#copy2').onclick = copyLink;
+    $('#copy1').onclick = copyLink; $('#copy2').onclick = copyLink; $('#chest1').onclick = chest; $('#story1').onclick = () => { paintMascots(); setTimeout(shareStory, 150); };
+    tour();
     $$('[data-share]').forEach(b => b.onclick = () => b.dataset.share === 'qr' ? qrModal() : toast('Opens ' + b.getAttribute('aria-label').replace('Share via ', '') + ' with your link and caption', 'share'));
     bindTaskOpeners();
   }
@@ -531,11 +556,48 @@ function drawChart(host){
   };
   const ro = new ResizeObserver(draw); ro.observe(host); cleanup.push(() => ro.disconnect());
 }
+/* real, scannable QR codes (qrcode-generator) */
+function qrMatrix(text){
+  if (!window.qrcode) return null;
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(), m = [];
+  for (let r = 0; r < n; r++) { m.push([]); for (let c = 0; c < n; c++) m[r].push(q.isDark(r, c)); }
+  return m;
+}
+function qrSVG(text){
+  const m = qrMatrix(text); if (!m) return '';
+  const n = m.length; let d = '';
+  m.forEach((row, r) => row.forEach((on, c) => { if (on) d += `M${c + 4} ${r + 4}h1v1h-1z`; }));
+  return `<svg viewBox="0 0 ${n + 8} ${n + 8}" shape-rendering="crispEdges" role="img" aria-label="QR code for ${esc(text)}"><rect width="${n + 8}" height="${n + 8}" fill="#fff"/><path d="${d}" fill="#0a0b14"/></svg>`;
+}
+function drawQR(g, text, x, y, size){
+  const m = qrMatrix(text); if (!m) return;
+  const n = m.length, cell = size / (n + 4);
+  g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x, y, size, size, size * 0.06); g.fill();
+  g.fillStyle = '#0a0b14';
+  m.forEach((row, r) => row.forEach((on, c) => { if (on) g.fillRect(x + (c + 2) * cell, y + (r + 2) * cell, cell + 0.5, cell + 0.5); }));
+}
+const refURL = () => 'https://' + BRAND.site + '/r/' + ME.slug;
+function download(canvas, name){
+  canvas.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast('Saved ' + name, 'download'); }, 'image/png');
+}
 function qrModal(){
-  let s = 3, cells = '';
-  for (let i = 0; i < 21; i++) for (let j = 0; j < 21; j++) { const c = (i < 7 && j < 7) || (i > 13 && j < 7) || (i < 7 && j > 13); s = s * 16807 % 2147483647; if (!c && s % 2) cells += `<rect x="${i}" y="${j}" width="1" height="1" rx=".25"/>`; }
-  const eye = (x, y) => `<rect x="${x + .5}" y="${y + .5}" width="6" height="6" rx="1.6" fill="none" stroke="#0a0b14" stroke-width="1"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx=".8"/>`;
-  openModal(`<div class="mh"><h3>Your poster QR</h3><button class="iconbtn" data-x aria-label="Close">${ic('x')}</button></div><div style="background:#fff;border-radius:24px;padding:22px;width:min(280px,100%);margin:0 auto"><svg viewBox="0 0 21 21" fill="#0a0b14">${cells}${eye(0, 0)}${eye(14, 0)}${eye(0, 14)}</svg></div><p class="tiny" style="text-align:center;margin-top:12px">Prototype pattern. The live portal generates a real, scannable code for prism.example/r/${esc(ME.slug)}.</p><button class="btn btn-ink" style="width:100%;margin-top:14px" data-x>${ic('download', 18)} Download poster PNG</button>`);
+  openModal(`<div class="mh"><h3>Your referral QR</h3><button class="iconbtn" data-x aria-label="Close">${ic('x')}</button></div><div style="background:#fff;border-radius:24px;padding:14px;width:min(280px,100%);margin:0 auto">${qrSVG(refURL())}</div><p class="tiny" style="text-align:center;margin-top:12px">Scan to open ${esc(BRAND.site)}/r/${esc(ME.slug)}</p><button class="btn btn-ink" style="width:100%;margin-top:14px" id="qrdl">${ic('download', 18)} Download poster PNG</button>`);
+  $('#qrdl').onclick = () => download(posterCanvas(), 'brandlifto-poster-' + ME.slug + '.png');
+}
+/* A3-ish notice-board poster with the referral QR */
+function posterCanvas(){
+  const W = 1240, H = 1754, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.fillStyle = '#2340FF'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#fff'; g.font = '700 64px Unbounded'; g.fillText('Brand', 90, 150); const bw = g.measureText('Brand').width; g.fillStyle = '#FFC21A'; g.fillText('Lifto', 90 + bw, 150);
+  g.fillStyle = '#fff'; g.font = '700 118px Unbounded'; ['Lead your', 'campus.', 'Get', 'rewarded.'].forEach((l, i) => g.fillText(l, 90, 360 + i * 130));
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '500 40px "Instrument Sans"'; g.fillText('Free to join · real tasks · cash rewards · certificate', 90, 920);
+  drawQR(g, refURL(), 90, 1010, 520);
+  g.fillStyle = '#fff'; g.font = '700 46px Unbounded'; g.fillText('Scan to join', 660, 1120); g.fillText('with my link', 660, 1180);
+  g.font = '500 34px "Instrument Sans"'; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(BRAND.site + '/r/' + ME.slug, 660, 1250);
+  g.fillText(ME.first + ' ' + ME.last + ' · ' + ME.college, 660, 1300);
+  const im = $('img[data-mascot="graduate"].on'); if (im) g.drawImage(im, 700, 1330, 420, 420);
+  return c;
 }
 
 /* ============ tasks ============ */
@@ -689,7 +751,7 @@ function player(){
     const hues = ['#2340FF', '#FF7A1A', '#12B886', '#9B5CFF', '#FF5FA2'];
     let s = (i + 3) * 777, dots = '';
     for (let k = 0; k < 9; k++) { s = s * 16807 % 2147483647; const x = s % 1600; s = s * 16807 % 2147483647; dots += `<circle cx="${x}" cy="${s % 900}" r="${40 + (s % 160)}" fill="#fff" fill-opacity=".07"/>`; }
-    scene.innerHTML = `<rect width="1600" height="900" fill="${hues[i]}"/>${dots}<circle id="pulse" cx="1400" cy="250" r="110" fill="#d6ff3d"/><path d="M1260 560 L1560 560 L1410 200Z" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="5"/><text x="120" y="150" fill="#fff" fill-opacity=".7" style="font:600 40px var(--fm)">Chapter ${i + 1} · ${fmt(c.t)}</text><text x="120" y="260" fill="#fff" style="font:700 80px var(--fd);letter-spacing:-4px">${esc(c.l)}</text><text x="120" y="330" fill="#fff" fill-opacity=".8" style="font:500 40px var(--ft)">${esc(L.course)}</text>`;
+    scene.innerHTML = `<rect width="1600" height="900" fill="${hues[i]}"/>${dots}<circle id="pulse" cx="1400" cy="250" r="110" fill="#FFC21A"/><path d="M1260 560 L1560 560 L1410 200Z" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="5"/><text x="120" y="150" fill="#fff" fill-opacity=".7" style="font:600 40px var(--fm)">Chapter ${i + 1} · ${fmt(c.t)}</text><text x="120" y="260" fill="#fff" style="font:700 80px var(--fd);letter-spacing:-4px">${esc(c.l)}</text><text x="120" y="330" fill="#fff" fill-opacity=".8" style="font:500 40px var(--ft)">${esc(L.course)}</text>`;
     $$('#chaps button').forEach(b => b.classList.toggle('on', Number(b.dataset.seek) === c.t));
   };
   const lineAt = s => [...L.transcript].reverse().find(l => l[0] <= s);
@@ -773,8 +835,8 @@ ROUTES.rewards = {
     return `<div class="g12">
       <div class="card s8" style="background:#07080f;color:#fff;border-color:#23263a;padding:22px 22px 10px"><div class="ch"><h2 style="color:#fff">Leagues</h2><span class="chip lime">You: Gold</span></div><div class="medals" id="medals3d" style="height:270px"></div><div class="leaguecols">${LEAGUES.map(l => `<div><b style="color:${l.color}">${l.name}</b><span class="pct">${l.pct}</span><p>${inr(l.count)} ambassadors</p></div>`).join('')}</div></div>
       <div class="card s4 s4full" style="display:grid;gap:14px;align-content:start"><div class="ch" style="margin:0"><h2>Your certificate</h2><span class="chip green">Unlocked</span></div>
-        <div class="cert"><div><small>${esc(BRAND.name)} · ${esc(BRAND.program)}</small><h3 style="margin-top:6px">Certificate of Ambassadorship</h3></div><div><small>Awarded to</small><div class="nm">${esc(ME.first + ' ' + ME.last)}</div><small>${esc(ME.college)} · ${esc(BRAND.season)}</small></div><small>ID ${esc(ME.id)} · verify at prism.example/v</small><span class="seal"></span></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ink btn-sm" data-cert="dl">${ic('download', 16)} Download PDF</button><button class="btn btn-line btn-sm" data-cert="li">${ic('linkedin', 16)} Add to LinkedIn</button></div></div>
+        <div class="cert"><div><small>${esc(BRAND.name)} · ${esc(BRAND.program)}</small><h3 style="margin-top:6px">Certificate of Ambassadorship</h3></div><div><small>Awarded to</small><div class="nm">${esc(ME.first + ' ' + ME.last)}</div><small>${esc(ME.college)} · ${esc(BRAND.season)}</small></div><small>ID ${esc(ME.id)} · verify at ${esc(BRAND.site)}/v</small><span class="seal"></span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ink btn-sm" data-cert="dl">${ic('download', 16)} Download PNG</button><button class="btn btn-line btn-sm" data-cert="li">${ic('linkedin', 16)} Add to LinkedIn</button></div></div>
     </div>
     <div class="card"><div class="ch"><h2>Cash milestones</h2><span class="tiny">Paid to your UPI within 7 working days</span></div>
       <div class="stairs" style="gap:8px">${MILESTONES.map(m => { const got = ME.referrals >= m.at; return `<div class="stair" style="${got ? '' : 'opacity:.92'}"><div class="at num">${m.at}<small>sign-ups</small></div><b>${esc(m.title)}</b><p>${got ? 'Paid · ' + (m.cash ? '₹' + inr(m.cash) : 'certificate issued') : (m.at - ME.referrals) + ' to go'}</p></div>`; }).join('')}</div></div>
@@ -791,7 +853,7 @@ ROUTES.rewards = {
     };
     draw('All');
     $$('[data-k]').forEach(b => b.onclick = () => { $$('[data-k]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(b.dataset.k); });
-    $$('[data-cert]').forEach(b => b.onclick = () => toast(b.dataset.cert === 'dl' ? 'Your certificate PDF is ready (prototype)' : 'Opens LinkedIn with the certificate pre-filled', 'award'));
+    $$('[data-cert]').forEach(b => b.onclick = () => b.dataset.cert === 'dl' ? download(certCanvas(), 'brandlifto-certificate-' + ME.slug + '.png') : toast('Opens LinkedIn with the certificate pre-filled', 'award'));
   }
 };
 function redeem(s, after){
@@ -865,6 +927,175 @@ ROUTES.admin = {
   }
 };
 
+/* ============ share card (Instagram story size) ============ */
+function storyCanvas(){
+  const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.fillStyle = '#2340FF'; g.fillRect(0, 0, W, H);
+  const bands = ['#ff5fa2', '#ff9a3d', '#FFC21A', '#3de1ff', '#7a6bff'];
+  bands.forEach((col, i) => { g.fillStyle = col; g.globalAlpha = .9; g.beginPath(); g.moveTo(W, 260 + i * 70); g.lineTo(W * 0.42, 600); g.lineTo(W, 330 + i * 70); g.fill(); });
+  g.globalAlpha = 1;
+  g.fillStyle = '#fff'; g.font = '700 58px Unbounded'; g.fillText('Brand', 80, 140); const bw = g.measureText('Brand').width; g.fillStyle = '#FFC21A'; g.fillText('Lifto', 80 + bw, 140);
+  const im = $('img[data-mascot="graduate"].on'); if (im) g.drawImage(im, 90, 260, 560, 560);
+  g.fillStyle = '#fff'; g.font = '700 86px Unbounded'; ['I lead my', 'campus.'].forEach((l, i) => g.fillText(l, 80, 950 + i * 100));
+  g.font = '500 44px "Instrument Sans"'; g.fillStyle = 'rgba(255,255,255,.9)'; g.fillText(ME.first + ' ' + ME.last + ' · ' + ME.college, 80, 1150);
+  [['#' + inr(ME.rank), 'National rank'], [inr(ME.points), 'Points'], [ME.league, 'League']].forEach((s, i) => { const x = 80 + i * 320; g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.roundRect(x, 1210, 290, 170, 28); g.fill(); g.fillStyle = '#fff'; g.font = '700 56px Unbounded'; g.fillText(s[0], x + 28, 1300); g.font = '500 30px "Instrument Sans"'; g.fillText(s[1], x + 28, 1350); });
+  drawQR(g, refURL(), 80, 1450, 380);
+  g.fillStyle = '#FFC21A'; g.font = '700 52px Unbounded'; g.fillText('Join with', 510, 1560); g.fillText('my link', 510, 1625);
+  g.fillStyle = '#fff'; g.font = '500 34px "Instrument Sans"'; g.fillText(BRAND.site + '/r/' + ME.slug, 510, 1700);
+  return c;
+}
+function shareStory(){
+  const c = storyCanvas();
+  openModal(`<div class="mh"><h3>Share your rank</h3><button class="iconbtn" data-x aria-label="Close">${ic('x')}</button></div><div class="shareprev"><img src="${c.toDataURL('image/png')}" alt="Your story card: rank, points, league and referral QR"><div style="display:grid;gap:12px"><p class="muted">A ready-made Instagram story with your rank, league and a working referral QR. Post it and every scan counts for you.</p><button class="btn btn-ink" id="stdl">${ic('download', 18)} Download PNG</button><button class="btn btn-line" id="stcp">${ic('link', 18)} Copy caption</button></div></div>`);
+  $('#stdl').onclick = () => download(c, 'brandlifto-story-' + ME.slug + '.png');
+  $('#stcp').onclick = () => { const t = 'I am a Brandlifto Campus Ambassador at ' + ME.college + '. Join free with my link: ' + refURL() + ' #BrandliftoCA27'; try { navigator.clipboard.writeText(t).then(() => toast('Caption copied'), () => toast('Caption copied')); } catch (e) { toast('Caption copied'); } };
+}
+function certCanvas(){
+  const W = 2000, H = 1414, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.fillStyle = '#fffdf7'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#d9cfae'; g.lineWidth = 4; g.beginPath(); g.roundRect(40, 40, W - 80, H - 80, 30); g.stroke();
+  g.fillStyle = '#14151f'; g.font = '700 54px Unbounded'; g.fillText('Brand', 140, 200); const bw = g.measureText('Brand').width; g.fillStyle = '#FFB800'; g.fillText('Lifto', 140 + bw, 200);
+  g.fillStyle = '#555'; g.font = '500 34px "Instrument Sans"'; g.fillText(BRAND.program + ' · ' + BRAND.season, 140, 260);
+  g.fillStyle = '#14151f'; g.font = '700 92px Unbounded'; g.fillText('Certificate of', 140, 470); g.fillText('Ambassadorship', 140, 580);
+  g.fillStyle = '#555'; g.font = '500 36px "Instrument Sans"'; g.fillText('Awarded to', 140, 720);
+  g.fillStyle = '#1428c9'; g.font = '700 120px Unbounded'; g.fillText(ME.first + ' ' + ME.last, 140, 860);
+  g.fillStyle = '#333'; g.font = '500 38px "Instrument Sans"'; g.fillText(ME.college + ' · ' + ME.referrals + ' verified sign-ups · rank #' + inr(ME.rank) + ' nationally', 140, 940);
+  g.fillStyle = '#555'; g.font = '500 30px "Instrument Sans"'; g.fillText('Certificate ID ' + ME.id + ' · scan to verify', 140, 1250);
+  drawQR(g, 'https://' + BRAND.site + '/v/' + ME.id, 1560, 1000, 300);
+  const cols = ['#ff5fa2', '#ffb03a', '#FFC21A', '#3de1ff', '#7a6bff']; cols.forEach((col, i) => { g.fillStyle = col; g.beginPath(); g.arc(1700, 380, 170 - i * 22, 0, 7); g.fill(); });
+  g.fillStyle = '#fffdf7'; g.beginPath(); g.arc(1700, 380, 60, 0, 7); g.fill();
+  return c;
+}
+function chest(){
+  let opened = false; try { opened = sessionStorage.getItem('bl-chest') === '1'; } catch (e) {}
+  openModal(`<div class="mh"><h3>Day ${ME.streak + 1} chest</h3><button class="iconbtn" data-x aria-label="Close">${ic('x')}</button></div>
+    <div class="chest${opened ? ' open' : ''}" id="chestbox" role="button" tabindex="0" aria-label="Open the chest"><div class="box"><div class="f fr"></div><div class="f bk"></div><div class="f l"></div><div class="f r"></div><div class="lid"></div></div><span class="prize">+25 pts</span></div>
+    <p class="muted" id="chestmsg" style="text-align:center">${opened ? 'Opened today. Come back tomorrow to keep your streak.' : 'Tap the chest. Open one every day to grow your streak.'}</p>`);
+  const box = $('#chestbox');
+  const open = () => { if (box.classList.contains('open')) return; box.classList.add('open'); try { sessionStorage.setItem('bl-chest', '1'); } catch (e) {} earn(25); ME.streak++; const r = box.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + 40); $('#chestmsg').textContent = '+25 points and a ' + ME.streak + '-day streak. See you tomorrow.'; };
+  box.onclick = open; box.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
+}
+function tour(){
+  let done = false; try { done = localStorage.getItem('bl-tour') === '1'; } catch (e) {}
+  if (done || !$('.welcome')) return;
+  const steps = [
+    ['.g12 .kpi', 'Your numbers, live', 'Points, rank, sign-ups and clicks update the moment a reviewer approves your work.'],
+    ['.reflink', 'Your referral link', 'Every sign-up through this link counts for you. Share it, or download a poster with a real QR.'],
+    ['.task', 'What to do next', 'Tasks closing soonest sit at the top. Tap one to see the brief and submit proof.'],
+    ['#liftobtn', 'Ask Lifto anytime', 'Stuck? I answer questions about points, payouts and leagues in seconds.']
+  ];
+  let i = 0;
+  const t = document.createElement('div'); t.id = 'tour';
+  t.innerHTML = `<div class="hole"></div><div class="tip lg"><div class="who"><img data-mascot="graduate" alt=""><div><b id="tt"></b><p class="small muted" id="td"></p></div></div><div class="row"><span class="tiny" id="tn"></span><div style="display:flex;gap:6px"><button class="btn btn-ghost btn-xs" id="tskip">Skip</button><button class="btn btn-ink btn-xs" id="tnext">Next</button></div></div></div>`;
+  document.body.appendChild(t); paintMascots(); Glass.scan(t);
+  const end = () => { t.remove(); try { localStorage.setItem('bl-tour', '1'); } catch (e) {} removeEventListener('resize', place); };
+  const place = () => {
+    const el = $(steps[i][0]); if (!el) return end();
+    el.scrollIntoView({ block:'center', behavior:'instant' });
+    const r = el.getBoundingClientRect(), pad = 8, h = $('.hole', t), tip = $('.tip', t);
+    Object.assign(h.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
+    $('#tt').textContent = steps[i][1]; $('#td').textContent = steps[i][2]; $('#tn').textContent = (i + 1) + ' of ' + steps.length; $('#tnext').textContent = i === steps.length - 1 ? 'Done' : 'Next';
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let top = r.bottom + 16; if (top + th > innerHeight - 12) top = Math.max(12, r.top - th - 16);
+    tip.style.top = top + 'px'; tip.style.left = Math.min(innerWidth - tw - 12, Math.max(12, r.left)) + 'px';
+  };
+  $('#tskip').onclick = end; $('#tnext').onclick = () => { i++; if (i >= steps.length) end(); else place(); };
+  addEventListener('resize', place); cleanup.push(() => { if (t.isConnected) t.remove(); });
+  setTimeout(place, 400);
+}
+
+/* ============ earnings calculator ============ */
+function calculator(){
+  const r = $('#calc'); if (!r) return;
+  const draw = () => {
+    const n = +r.value, got = MILESTONES.filter(m => n >= m.at), next = MILESTONES.find(m => n < m.at);
+    const cash = got.reduce((a, m) => a + m.cash, 0);
+    $('#cn').textContent = n; $('#cc').textContent = '₹' + inr(cash); $('#cp').textContent = inr(n * 30);
+    $('#cu').textContent = got.length ? got.map(m => m.title.split(' + ')[0]).join(', ') : 'Nothing yet. Your first 10 unlock the certificate.';
+    $('#cx').textContent = next ? next.title + ' in ' + (next.at - n) + ' more' : 'Everything. You are in the grand prize draw.';
+    r.style.setProperty('--v', (n / 150 * 100) + '%');
+    const m = $('.calc .cm'); if (m) m.style.transform = `translateY(${-Math.min(1, n / 100) * 26}px) rotate(${(n % 2 ? 1 : -1) * Math.min(6, n / 20)}deg) scale(${0.9 + Math.min(1, n / 100) * 0.2})`;
+  };
+  r.oninput = draw; draw();
+}
+
+/* ============ find-my-domain quiz ============ */
+const DQ = [
+  { q:'A free Saturday. You would rather…', a:[['Make something look great', 'creatives'], ['Build or fix something', 'web'], ['Get people talking', 'marketing']] },
+  { q:'Friends come to you for…', a:[['Planning the trip', 'events'], ['Bringing everyone together', 'outreach'], ['The best photos', 'media']] },
+  { q:'Pick a tool', a:[['Canva or Figma', 'creatives'], ['A code editor', 'web'], ['A stage mic', 'events'], ['A camera', 'media'], ['A WhatsApp group', 'outreach'], ['A sheet of numbers', 'marketing']] }
+];
+function domainQuiz(){
+  const score = {}; let step = 0, last = 'marketing';
+  const box = openModal('<div id="dqb"></div>');
+  const draw = () => {
+    const b = $('#dqb');
+    if (step < DQ.length) {
+      const Q = DQ[step];
+      b.innerHTML = `<div class="mh"><div style="display:grid;gap:8px"><div class="stepper" style="width:140px">${DQ.map((_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div><h3>${esc(Q.q)}</h3></div><button class="iconbtn" data-x aria-label="Close">${ic('x')}</button></div>
+        <div class="choice" style="grid-template-columns:repeat(${Q.a.length > 3 ? 2 : 1},minmax(0,1fr))">${Q.a.map((o, i) => { const d = dom(o[1]); return `<button type="button" data-o="${i}" style="--h:${d.hue};grid-template-columns:40px 1fr;align-items:center;display:grid"><span class="g">${ic(d.icon, 20)}</span><b>${esc(o[0])}</b></button>`; }).join('')}</div>`;
+      $$('[data-o]', b).forEach(x => x.onclick = () => { const k = Q.a[x.dataset.o][1]; score[k] = (score[k] || 0) + 1; last = k; step++; draw(); });
+    } else {
+      const best = Object.keys(score).sort((a, b) => score[b] - score[a] || (b === last) - (a === last))[0];
+      const d = dom(best);
+      b.innerHTML = `<div class="mh"><span></span><button class="iconbtn" data-x aria-label="Close">${ic('x')}</button></div>
+        <div style="display:grid;justify-items:center;text-align:center;gap:10px"><img data-mascot="${d.mascot}" alt="" style="width:180px;height:180px"><span class="tiny">You're a natural for</span><h3 class="d2" style="color:${d.hue}">${esc(d.name)}</h3><p class="muted" style="max-width:40ch">${esc(d.blurb)}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px"><button class="btn btn-ink" id="dqapply">Apply as ${esc(d.name)} ${ic('arrow', 18)}</button><button class="btn btn-line" id="dqagain">Try again</button></div></div>`;
+      paintMascots();
+      const r = b.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + 120);
+      $('#dqapply').onclick = () => { form.domain = best; closeModal(); location.hash = '#apply'; };
+      $('#dqagain').onclick = () => { step = 0; for (const k in score) delete score[k]; draw(); };
+    }
+  };
+  draw();
+}
+
+/* ============ Ask Lifto: a small helper that answers from the FAQ ============ */
+const LIFTO_EXTRA = [
+  ['apply join register sign up how start', 'Applying takes about five minutes and is free. Tap “Apply now” at the top, and you will hear back within 48 hours.', '#apply'],
+  ['certificate linkedin', 'Your certificate unlocks at 10 verified sign-ups, with a QR that anyone can scan to verify it.', null],
+  ['internship job ppi ppo hire', 'The top 50 get shortlisted for internship interviews with partners, and the top 3 get a paid summer internship interview.', null],
+  ['contact email phone human help', 'You can reach a real person at ' + BRAND.email + ' (Mon to Sat, 10 am to 7 pm).', null],
+  ['hi hello hey namaste', 'Hi! I am Lifto. Ask me about applying, points, payouts, leagues or certificates.', null]
+];
+function liftoAnswer(q){
+  const words = q.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length > 2);
+  let best = null, bestScore = 0;
+  const consider = (keys, text, link) => { const k = keys.toLowerCase(); const sc = words.reduce((a, w) => a + (k.includes(w) ? 1 : 0), 0); if (sc > bestScore) { bestScore = sc; best = [text, link]; } };
+  FAQ.forEach(f => consider(f[0] + ' ' + f[1], f[1], null));
+  LIFTO_EXTRA.forEach(e => consider(e[0] + ' ' + e[0], e[1], e[2]));
+  return bestScore ? best : ['I am not sure about that one yet. Try asking about applying, points, payouts or leagues, or write to ' + BRAND.email + '.', null];
+}
+function lifto(){
+  if ($('#liftobtn')) return;
+  const b = document.createElement('button'); b.id = 'liftobtn'; b.className = 'lg'; b.setAttribute('aria-label', 'Ask Lifto');
+  b.innerHTML = '<img data-mascot="graduate" alt=""><span>Ask Lifto</span>';
+  document.body.appendChild(b);
+  const panel = document.createElement('div'); panel.id = 'liftop'; panel.className = 'lg'; panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Ask Lifto');
+  panel.innerHTML = `<div class="lh"><img data-mascot="graduate" alt=""><div><b>Lifto</b><span class="tiny">Answers in seconds</span></div><button class="iconbtn" id="liftox" aria-label="Close">${ic('x')}</button></div>
+    <div class="lm" id="liftom"><div class="msg bot">Hi, I'm Lifto. What would you like to know?</div></div>
+    <div class="lq">${['Is it free?', 'How do points work?', 'When do I get paid?', 'How do leagues work?'].map(q => `<button>${q}</button>`).join('')}</div>
+    <form id="liftof"><input id="liftoi" placeholder="Ask anything" autocomplete="off" aria-label="Your question"><button class="iconbtn" aria-label="Send">${ic('send', 18)}</button></form>`;
+  document.body.appendChild(panel);
+  Glass.scan(document); paintMascots();
+  const add = (text, who, link) => { const m = document.createElement('div'); m.className = 'msg ' + who; m.textContent = text; if (link) { const a = document.createElement('a'); a.href = link; a.textContent = ' Open it →'; a.onclick = () => panel.hidden = true; m.appendChild(a); } $('#liftom').appendChild(m); $('#liftom').scrollTop = 1e6; };
+  const ask = q => {
+    if (!q.trim()) return; add(q, 'me');
+    const t = document.createElement('div'); t.className = 'msg bot typing'; t.innerHTML = '<i></i><i></i><i></i>'; $('#liftom').appendChild(t); $('#liftom').scrollTop = 1e6;
+    setTimeout(() => { t.remove(); const [a, l] = liftoAnswer(q); add(a, 'bot', l); }, reduce ? 0 : 650);
+  };
+  b.onclick = () => { panel.hidden = !panel.hidden; if (!panel.hidden) setTimeout(() => $('#liftoi').focus(), 50); };
+  $('#liftox').onclick = () => panel.hidden = true;
+  $$('.lq button', panel).forEach(x => x.onclick = () => ask(x.textContent));
+  $('#liftof').onsubmit = e => { e.preventDefault(); const i = $('#liftoi'); ask(i.value); i.value = ''; };
+}
+
 /* ============ start ============ */
 route();
+lifto();
+{
+  const sp = document.getElementById('splash');
+  let seen = false; try { seen = sessionStorage.getItem('bl-splash') === '1'; sessionStorage.setItem('bl-splash', '1'); } catch (e) {}
+  if (sp) setTimeout(() => sp.classList.add('done'), seen || reduce ? 0 : 1100);
+}
 }
