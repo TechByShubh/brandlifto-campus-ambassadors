@@ -1,0 +1,8 @@
+.taste-skill/
+dist/
+_frame.html
+build-artifact.py
+assets/*
+!assets/work-*.jpg
+!assets/credits.json
+.impeccable/
