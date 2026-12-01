@@ -845,3 +845,16 @@ body.portal .content{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px)
 .authpage .side{position:relative;top:auto;height:auto}
 @media(min-width:901px){.authpage .side{min-height:100svh}}
 @media(max-width:899px){.hero .stage{height:min(50svh,430px)}}
+
+/* admin quick links */
+.adminbtn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;background:var(--bg3);color:var(--ink);font-weight:700;font-size:13px;margin-left:12px}
+.adminbtn:hover{background:var(--cobalt);color:#fff}
+.admgrp{display:grid;gap:8px;margin-top:14px}
+.admgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.admlink{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:var(--card);font-weight:600;font-size:15px;transition:background .2s,color .2s}
+.admlink span{flex:1}
+.admlink .ic:first-child{color:var(--cobalt-ink)}
+.admlink:hover{background:var(--cobalt);color:#fff}
+.admlink:hover .ic{color:#fff}
+@media(max-width:480px){.admgrid{grid-template-columns:1fr}}
+footer.site{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}

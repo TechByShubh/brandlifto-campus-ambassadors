@@ -255,7 +255,7 @@ ${footer()}`;
       $$('[data-scroll]', sh).forEach(a => a.addEventListener('click', e => { e.preventDefault(); sh.innerHTML = ''; document.getElementById(a.dataset.scroll).scrollIntoView({ behavior:'smooth' }); }));
     };
     railButtons('#vrail', '[data-rail]', 'rail');
-    calculator(); $('#dq').onclick = domainQuiz; bindRSVP();
+    calculator(); $('#dq').onclick = domainQuiz; bindRSVP(); $('#adminbtn').onclick = adminPanel;
     if (!reduce && matchMedia('(pointer:fine)').matches) $$('.hero .btn, .final .btn').forEach(b => {
       b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.18}px,${(e.clientY - r.top - r.height / 2) * 0.28}px)`; });
       b.addEventListener('pointerleave', () => b.style.transform = '');
@@ -312,7 +312,7 @@ function footer(){
     <div><h5>Programme</h5><ul><li><a href="#apply">Apply</a></li><li><a href="#login">Sign in</a></li><li><a href="#leaderboard">Leaderboard</a></li><li><a href="#rewards">Rewards</a></li></ul></div>
     <div><h5>Learn</h5><ul><li><a href="#learn">Academy</a></li><li><a href="#sessions">Speaker sessions</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#admin">Organiser console</a></li></ul></div>
     <div><h5>Contact</h5><ul><li>${esc(BRAND.email)}</li><li>${esc(BRAND.phone)}</li><li>Mon to Sat, 10 am to 7 pm</li></ul></div>
-  </div><div class="bottom"><span>© 2026 ${esc(BRAND.name)}. Prototype: names, numbers, partners and people are sample content. Photos: “Spring 2013 hackNY Student Hackathon” by Matylda Czarnecka, CC BY-SA 2.0; “Tanmay Bir Lecturing, Hijli College” by Biswarup Ganguly, CC BY 3.0; “Students in Udhagamandalam EH College Workshop” by Thamizhpparithi Maari, CC BY-SA 3.0; all via Wikimedia Commons, shown with a colour treatment.</span><span>Privacy · Terms · Code of conduct</span></div></footer>`;
+  </div><div class="bottom"><span>© 2026 ${esc(BRAND.name)}. Prototype: names, numbers, partners and people are sample content. Photos: “Spring 2013 hackNY Student Hackathon” by Matylda Czarnecka, CC BY-SA 2.0; “Tanmay Bir Lecturing, Hijli College” by Biswarup Ganguly, CC BY 3.0; “Students in Udhagamandalam EH College Workshop” by Thamizhpparithi Maari, CC BY-SA 3.0; all via Wikimedia Commons, shown with a colour treatment.</span><span>Privacy · Terms · Code of conduct</span><button class="adminbtn" id="adminbtn">${ic('shield', 16)} Admin</button></div></footer>`;
 }
 
 /* ============ apply ============ */
@@ -1066,6 +1066,20 @@ function tour(){
   $('#tskip').onclick = end; $('#tnext').onclick = () => { i++; if (i >= steps.length) end(); else place(); };
   addEventListener('resize', place); cleanup.push(() => { if (t.isConnected) t.remove(); });
   setTimeout(place, 400);
+}
+
+/* ============ admin: quick links to every page of the demo ============ */
+const PAGES = [
+  ['Public site', [['home', 'Home page', 'home'], ['apply', 'Apply form', 'file'], ['login', 'Sign in', 'lock']]],
+  ['Student portal', [['dashboard', 'Dashboard', 'grid'], ['tasks', 'Tasks', 'tasks'], ['projects', 'Projects', 'layers'], ['learn', 'Academy', 'play'], ['lesson-1', 'Video lesson', 'book'], ['leaderboard', 'Leaderboard', 'trophy'], ['rewards', 'Rewards & medals', 'gift'], ['sessions', 'Sessions', 'calendar'], ['profile', 'Profile', 'user']]],
+  ['Organiser', [['admin', 'Organiser console', 'shield']]]
+];
+function adminPanel(){
+  openModal(`<div class="mh"><div style="display:grid;gap:6px"><h3>Admin</h3><span class="tiny">Jump to any page of the demo. Sign-in code: <b class="mono">271027</b></span></div><button class="iconbtn" data-x aria-label="Close">${ic('x')}</button></div>
+    ${PAGES.map(g => `<div class="admgrp"><span class="tiny">${g[0]}</span><div class="admgrid">${g[1].map(p => `<a href="#${p[0]}" class="admlink" data-close-go>${ic(p[2], 18)}<span>${p[1]}</span>${ic('chev', 14)}</a>`).join('')}</div></div>`).join('')}
+    <button class="btn btn-line btn-sm" id="admcopy" style="margin-top:6px">${ic('copy', 16)} Copy the link to this site</button>`);
+  $$('[data-close-go]').forEach(a => a.addEventListener('click', () => closeModal()));
+  $('#admcopy').onclick = () => { const u = location.href.split('#')[0]; try { navigator.clipboard.writeText(u).then(() => toast('Link copied'), () => toast(u)); } catch (e) { toast(u); } };
 }
 
 /* ============ earnings calculator ============ */
