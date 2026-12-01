@@ -175,11 +175,15 @@
     const ring = new T.Mesh(new T.TorusGeometry(0.16, 0.035, 16, 48), metal); ring.position.set(0, CH / 2 + 0.3, 0); card.add(ring);
     card.scale.setScalar(0.86);
 
-    /* lanyard: a verlet rope from above the screen to the clip */
+    /* lanyard: an inextensible strap from a fixed point above the screen to the clip.
+       The clip is a point mass (gravity + air drag) held by the strap; the card is a second,
+       lighter pendulum hanging from the clip. Everything is integrated in seconds. */
     const N = 22;
-    const pts = [], prev = [];
-    let anchor = new T.Vector3(1.8, 5.4, 0), segLen = 0.17;
-    for (let i = 0; i <= N; i++) { pts.push(new T.Vector3(anchor.x, anchor.y - i * segLen, 0)); prev.push(pts[i].clone()); }
+    const pts = [];
+    for (let i = 0; i <= N; i++) pts.push(new T.Vector3());
+    const anchor = new T.Vector3(1.8, 5.4, 0), P = new T.Vector3(), V = new T.Vector3(), lastAnchor = new T.Vector3();
+    let L = 2.3, placed = false;
+    const G = 22, AIR = 1.35, CATCH = 0.1;
     const rib = new T.BufferGeometry();
     const pos = new Float32Array((N + 1) * 2 * 3), uv = new Float32Array((N + 1) * 2 * 2), idx = [];
     for (let i = 0; i <= N; i++) { uv.set([i / N * 3, 0, i / N * 3, 1], i * 4); if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
@@ -197,7 +201,10 @@
       const s = wide ? Math.min(0.92, visH / 7.2) : Math.min(0.86, visH / 7.4);
       card.scale.setScalar(s);
       anchor.set(cx, visH / 2 + 0.6, 0);
-      segLen = ((wide ? visH * 0.27 : visH * 0.2) + 0.6) / N;
+      L = (wide ? visH * 0.27 : visH * 0.2) + 0.6;
+      if (!placed) { placed = true; P.set(anchor.x + 0.75, anchor.y - Math.sqrt(L * L - 0.5625), 0); V.set(0, 0, 0); }
+      else { P.add(anchor.clone().sub(lastAnchor)); }
+      lastAnchor.copy(anchor);
       deco.position.set(cx, wide ? 0 : visH * 0.02, 0);
       deco.scale.setScalar(wide ? 1 : 0.8);
       const lim = (visW / 2 - 0.5) / (wide ? 1 : 0.8);
@@ -211,7 +218,7 @@
     const toWorld = e => { const b = renderer.domElement.getBoundingClientRect(); ndc.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(ndc, cam); ray.ray.intersectPlane(plane, hit); return hit.clone(); };
     const onCard = e => { toWorld(e); return ray.intersectObject(glass, false).length > 0; };
     const cv = renderer.domElement;
-    cv.addEventListener('pointerdown', e => { if (!onCard(e)) return; blobs.forEach((b, i) => setTimeout(() => { if (b.userData.rig.hop <= 0) b.userData.rig.hop = 1; }, i * 70)); drag = true; moved = 0; lastX = e.clientX; grab.copy(toWorld(e)).sub(pts[N]); cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+    cv.addEventListener('pointerdown', e => { if (!onCard(e)) return; blobs.forEach((b, i) => setTimeout(() => { if (b.userData.rig.hop <= 0) b.userData.rig.hop = 1; }, i * 70)); drag = true; moved = 0; lastX = e.clientX; grab.copy(toWorld(e)).sub(P); cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
     cv.addEventListener('pointermove', e => {
       if (!drag) {
         const overCard = onCard(e);
@@ -221,7 +228,7 @@
       }
       target = toWorld(e).sub(grab);
       const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx);
-      spinV += Math.tanh(dx / 40) * 0.05;               // weighted: a full-width drag turns it about 140 degrees
+      spinV = Math.max(-7, Math.min(7, spinV + Math.tanh(dx / 40) * 2.6));   // weighted: a quick flick turns it, it never whips
     });
     const up = e => { if (!drag) return; drag = false; target = null; cv.style.cursor = ''; if (moved < 6) { rest = rest ? 0 : Math.PI; if (window.burst) window.burst(e.clientX, e.clientY); } };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -231,33 +238,33 @@
     io.observe(host);
     const ro = new ResizeObserver(layout); ro.observe(host);
     layout();
-    for (let i = 0; i <= N; i++) { pts[i].set(anchor.x, anchor.y - i * segLen, 0); prev[i].copy(pts[i]); }
-    pts[N].x += 0.5; // start with a little swing
 
     function step(dt, time){
-      const f = (dt * 60) * (dt * 60);
-      for (let i = 1; i <= N; i++) {
-        const p = pts[i], v = p.clone().sub(prev[i]).multiplyScalar(0.975);
-        prev[i].copy(p); p.add(v); p.y -= (i === N ? 0.014 : 0.0045) * f;
-        p.z = 0;
-      }
-      if (drag && target) pts[N].lerp(target, 0.35);
-      pts[0].copy(anchor);
-      for (let k = 0; k < 24; k++) {
-        for (let i = 0; i < N; i++) {
-          const a = pts[i], b = pts[i + 1], d = b.clone().sub(a), L = d.length() || 1e-6, diff = (L - segLen) / L;
-          if (i === 0) b.addScaledVector(d, -diff); else { a.addScaledVector(d, diff * 0.5); b.addScaledVector(d, -diff * 0.5); }
+      // clip: point mass on a strap that can go slack but never stretch
+      const sub = 6, h = dt / sub, acc = new T.Vector3();
+      for (let k = 0; k < sub; k++) {
+        if (drag && target) acc.copy(target).sub(P).multiplyScalar(320).addScaledVector(V, -2 * Math.sqrt(320));   // critically damped hand
+        else acc.set(reduce ? 0 : Math.sin(time * 0.7) * 0.2, -G, 0);                                            // gravity and a faint breeze
+        V.addScaledVector(acc, h).multiplyScalar(Math.exp(-AIR * h));
+        P.addScaledVector(V, h);
+        const d = P.clone().sub(anchor), dist = d.length();
+        if (dist > L) {
+          d.divideScalar(dist); P.copy(anchor).addScaledVector(d, L);
+          const vr = V.dot(d); if (vr > 0) V.addScaledVector(d, -vr * (1 + CATCH));   // strap goes taut: radial speed is absorbed, a whisper of bounce
         }
       }
-      // card hangs from the rope end and swings behind it
-      const dir = pts[N].clone().sub(pts[N - 2]);
-      const ropeAng = Math.atan2(dir.x, -dir.y);
-      swayV += (ropeAng - sway) * 0.08; swayV *= 0.86; sway += swayV;
-      spinV += (rest - spin) * 0.012; spinV *= 0.94; spinV = Math.max(-0.12, Math.min(0.12, spinV)); spin += spinV;
-      const idle = reduce ? 0 : Math.sin(time * 0.6) * 0.12;
-      card.rotation.set(Math.sin(time * 0.8) * 0.04, spin + idle, sway);
+      P.z = 0; V.z = 0;
+      // strap: straight when taut, sagging when slack
+      const dist = P.distanceTo(anchor), slack = Math.max(0, L - dist);
+      const C = anchor.clone().lerp(P, 0.5); C.y -= slack * 0.9;
+      for (let i = 0; i <= N; i++) { const t = i / N, u = 1 - t; pts[i].set(u * u * anchor.x + 2 * u * t * C.x + t * t * P.x, u * u * anchor.y + 2 * u * t * C.y + t * t * P.y, 0); }
+      // card: a second pendulum hanging from the clip, lagging the strap and settling
+      const ropeAng = Math.atan2(P.x - C.x, C.y - P.y);
+      swayV += (70 * (ropeAng - sway) - 10 * swayV) * dt; sway += swayV * dt;
+      spinV += (18 * (rest - spin) - 5.5 * spinV) * dt; spin += spinV * dt;
+      card.rotation.set(0, spin, sway);
       const s = card.scale.x, off = (CH / 2 + 0.3) * s;
-      card.position.set(pts[N].x + Math.sin(sway) * off, pts[N].y - Math.cos(sway) * off, 0);
+      card.position.set(P.x + Math.sin(sway) * off, P.y - Math.cos(sway) * off, 0);
       // ribbon strip
       const width = 0.2 * s / 0.86;
       for (let i = 0; i <= N; i++) {
