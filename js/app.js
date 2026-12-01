@@ -50,11 +50,10 @@ const logo = (sub) => '<a class="logo" href="#home" aria-label="Brandlifto home"
 
 /* the large prism illustration: a white beam in, a spectrum fan out */
 function prismArt(cls){
-  const bands = ['#ff5fa2', '#ff9a3d', '#ffe14d', '#FFC21A', '#3de1ff', '#7a6bff'];
-  const fan = bands.map((c, i) => { const y1 = 150 + i * 4, y2 = 40 + i * 58; return '<path d="M250 ' + y1 + ' L600 ' + (y2 - 20) + ' L600 ' + (y2 + 38) + ' L250 ' + (y1 + 4) + 'Z" fill="' + c + '" opacity=".92"/>'; }).join('');
-  return '<svg class="' + (cls || 'prismart') + '" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="pg' + cls + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient></defs>' +
-    '<path d="M0 205 L205 165" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".95"/>' + fan +
-    '<path d="M215 40 L320 250 L110 250Z" fill="url(#pg' + cls + ')" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M215 40 L240 250" stroke="#fff" stroke-opacity=".5" stroke-width="2"/></svg>';
+  const cols = [70, 120, 170, 235, 300].map((h, i) => `<rect x="${250 + i * 66}" y="${360 - h}" width="50" height="${h + 60}" rx="14" fill="#fff" fill-opacity="${0.1 + i * 0.05}" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>`).join('');
+  const sparks = [[220, 120], [560, 40], [470, 300], [300, 70]].map(p => `<path d="M${p[0]} ${p[1] - 12}l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#fff" fill-opacity=".85"/>`).join('');
+  return '<svg class="' + (cls || 'prismart') + '" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + cols +
+    '<path d="M215 330 L520 70" stroke="#FFC21A" stroke-width="26" stroke-linecap="round"/><path d="M405 70 H520 V185" fill="none" stroke="#FFC21A" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>' + sparks + '</svg>';
 }
 /* a printed-looking pattern for thumbnails, seeded so each card differs */
 function thumbArt(seed){
@@ -177,7 +176,7 @@ ROUTES.home = {
 </div></section>
 
 <section class="band dark" id="leagues"><div class="wrap">
-  <div class="head"><h2 class="d2" style="color:#fff">Only 1.25% reach Diamond.</h2><p>Leagues refresh every Monday from your rank among active ambassadors. Hover a medal to spin it.</p></div>
+  <div class="head"><h2 class="d2" style="color:#fff">Only 1.25% reach Diamond.</h2><p>Leagues refresh every Monday from your rank among active ambassadors. Tap or hover a medal to spin it.</p></div>
   <div class="medals" id="medals3d" aria-hidden="true"></div>
   <div class="leaguecols">${LEAGUES.map(l => `<div><b style="color:${l.color}">${esc(l.name)}</b><span class="pct">${esc(l.pct)}</span><p>${esc(l.rule)}</p></div>`).join('')}</div>
 </div></section>
@@ -224,7 +223,7 @@ ROUTES.home = {
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <div class="final"><div style="display:grid;gap:26px;justify-items:start;position:relative;z-index:1"><h2 class="d2">Applications close ${esc(BRAND.closes.replace(' 2027', ''))}.</h2><p style="opacity:.88;max-width:44ch;margin-top:-10px">${esc(BRAND.season)} takes ambassadors from every college in India and abroad. Five minutes, free, reviewed in 48 hours.</p><div class="acts"><a class="btn btn-lime" href="#apply">Apply now ${ic('arrow', 18)}</a><a class="btn btn-glass lg lg-dark" href="#login">I already applied</a></div></div>${prismArt('prism')}</div>
+  <div class="final"><div style="display:grid;gap:26px;justify-items:start;position:relative;z-index:1"><h2 class="d2">Applications close <span class="nowrap">${esc(BRAND.closes.replace(' 2027', ''))}.</span></h2><p style="opacity:.88;max-width:44ch;margin-top:-10px">${esc(BRAND.season)} takes ambassadors from every college in India and abroad. Five minutes, free, reviewed in 48 hours.</p><div class="acts"><a class="btn btn-lime" href="#apply">Apply now ${ic('arrow', 18)}</a><a class="btn btn-glass lg lg-dark" href="#login">I already applied</a></div></div>${prismArt('prism')}</div>
 </div></section>
 ${footer()}`;
   },
@@ -358,7 +357,7 @@ function drawApply(){
     <div class="review">${[['Name', (D.first || '') + ' ' + (D.last || '')], ['Email', D.email], ['WhatsApp', D.phone], ['College', D.college], ['City · year', (D.city || '') + ' · ' + (D.year || '1st year')], ['Domain', dom(form.domain).name], ['College ID', form.file || 'Not added']].map(r => `<div><span>${r[0]}</span><b>${esc(r[1] || '-')}</b></div>`).join('')}</div>`;
   if (s === 5) {
     b.innerHTML = `<div class="success"><div class="tick">${ic('check', 36)}</div><h2 class="d2">You're in the queue, ${esc(D.first || 'friend')}.</h2><p class="muted">We'll email <b>${esc(D.email || 'you')}</b> within 48 hours. Meanwhile, Ambassador 101 is open to everyone in the Academy.</p>
-      <div class="review" style="width:100%"><div><span>Application</span><b class="mono">PRM-27-${String(Math.floor(1000 + Math.random() * 8999))}</b></div><div><span>Status</span><b><span class="chip amber">Under review</span></b></div></div>
+      <div class="review" style="width:100%"><div><span>Application</span><b class="mono">BL-27-${String(Math.floor(1000 + Math.random() * 8999))}</b></div><div><span>Status</span><b><span class="chip amber">Under review</span></b></div></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-ink" href="#learn">Open the Academy ${ic('play', 16)}</a><a class="btn btn-line" href="#dashboard">Preview the dashboard</a></div></div>`;
     const r = $('.tick').getBoundingClientRect(); burst(r.left + 36, r.top + 36);
     return;
@@ -701,7 +700,7 @@ function taskModal(t){
 ROUTES.projects = {
   title:'Projects', portal:true,
   render(){
-    return `<div class="welcome" style="grid-template-columns:minmax(0,1fr) auto">${prismArt('prismart')}<div><h2>Real projects, real teams.</h2><p>Join a team of ambassadors on work the programme actually ships. Finished projects go on your resume with a mentor's sign-off.</p></div><div class="acts"><button class="btn btn-lime" id="pitch">${ic('plus', 18)} Pitch a project</button></div></div>
+    return `<div class="welcome">${prismArt('prismart')}<div><h2>Real projects, real teams.</h2><p>Join a team of ambassadors on work the programme actually ships. Finished projects go on your resume with a mentor's sign-off.</p></div><div class="acts"><button class="btn btn-lime" id="pitch">${ic('plus', 18)} Pitch a project</button></div></div>
     <div class="tgrid">${PROJECTS.map((p, i) => { const d = dom(p.dom), full = p.status === 'Full'; return `<article class="tcard" style="--h:${d.hue};cursor:default"><div class="top"><span class="g">${ic(d.icon, 20)}</span><span class="chip ${full ? '' : p.status === 'Open' ? 'green' : 'amber'}">${p.status}</span></div><h3>${esc(p.t)}</h3><span class="tiny">${esc(d.name)} · ${p.weeks} weeks · mentor ${esc(p.mentor)}</span><div style="display:flex;gap:6px;flex-wrap:wrap">${p.skills.map(k => `<span class="chip">${esc(k)}</span>`).join('')}</div><div class="review" style="font-size:14px"><div style="grid-template-columns:70px 1fr"><span>Team</span><b>${esc(p.team)}</b></div><div style="grid-template-columns:70px 1fr"><span>Reward</span><b>${esc(p.reward)}</b></div></div><div class="foot"><span class="tiny">Apply by 20 Dec</span><button class="btn ${full ? 'btn-line' : 'btn-ink'} btn-sm" data-join="${i}" ${full ? 'disabled style="opacity:.55;cursor:not-allowed"' : ''}>${full ? 'Team full' : 'Request to join'}</button></div></article>`; }).join('')}</div>`;
   },
   mount(){
@@ -788,7 +787,7 @@ function player(){
     const hues = ['#2340FF', '#FF7A1A', '#12B886', '#9B5CFF', '#FF5FA2'];
     let s = (i + 3) * 777, dots = '';
     for (let k = 0; k < 9; k++) { s = s * 16807 % 2147483647; const x = s % 1600; s = s * 16807 % 2147483647; dots += `<circle cx="${x}" cy="${s % 900}" r="${40 + (s % 160)}" fill="#fff" fill-opacity=".07"/>`; }
-    scene.innerHTML = `<rect width="1600" height="900" fill="${hues[i]}"/>${dots}<circle id="pulse" cx="1400" cy="250" r="110" fill="#FFC21A"/><path d="M1260 560 L1560 560 L1410 200Z" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="5"/><text x="120" y="150" fill="#fff" fill-opacity=".7" style="font:600 40px var(--fm)">Chapter ${i + 1} · ${fmt(c.t)}</text><text x="120" y="260" fill="#fff" style="font:700 80px var(--fd);letter-spacing:-4px">${esc(c.l)}</text><text x="120" y="330" fill="#fff" fill-opacity=".8" style="font:500 40px var(--ft)">${esc(L.course)}</text>`;
+    scene.innerHTML = `<rect width="1600" height="900" fill="${hues[i]}"/>${dots}<circle id="pulse" cx="1400" cy="250" r="110" fill="#FFC21A"/><path d="M1260 560 L1560 560 L1410 200Z" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="5"/><text x="120" y="150" fill="#fff" fill-opacity=".7" style="font:600 40px var(--fm)">Chapter ${i + 1} · ${fmt(c.t)}</text><text x="120" y="260" fill="#fff" style="font:700 80px var(--fd);letter-spacing:-4px">${esc(c.l)}</text><text class="sub" x="120" y="330" fill="#fff" fill-opacity=".8" style="font:500 40px var(--ft)">${esc(L.course)}</text>`;
     $$('#chaps button').forEach(b => b.classList.toggle('on', Number(b.dataset.seek) === c.t));
   };
   const lineAt = s => [...L.transcript].reverse().find(l => l[0] <= s);
@@ -843,12 +842,12 @@ ROUTES.leaderboard = {
     return `<div class="lbhead">
       <div class="card" style="padding:22px 22px 0;display:grid"><div class="ch"><h2>Top three this season</h2><span class="tiny">Updated 2 min ago</span></div><div class="podium" style="min-height:340px">${[1, 0, 2].map(i => { const b = BOARD[i]; return `<div class="pod"><div class="av" style="background:${avc(b[0])}">${initials(b[0])}</div><div><div class="name">${esc(b[0])}</div><div class="col">${esc(b[1])}</div></div><div class="pts">${inr(b[2])} pts</div><div class="block">${i + 1}</div></div>`; }).join('')}</div></div>
       <div class="card" style="display:grid;gap:16px;align-content:start"><div class="ch" style="margin:0"><h2>Where you stand</h2><span class="chip lime">Gold league</span></div>
-        <div style="display:flex;gap:22px;flex-wrap:wrap;align-items:center"><div class="ring" style="--p:${100 - ME.percentile}"><div><b style="font-size:22px">#${inr(ME.rank)}</b><span class="tiny">of 9,800</span></div></div><div style="display:grid;gap:10px;flex:1;min-width:200px">${[['Points', inr(ME.points)], ['To rank 1,000', '520 pts'], ['To Diamond (top 122)', inr(ME.nextLeague.pointsTo) + ' pts'], ['This week', '+' + ME.week + ' pts']].map(r => `<div style="display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line2);padding-bottom:8px"><span class="muted">${r[0]}</span><b class="num">${r[1]}</b></div>`).join('')}</div></div>
+        <div style="display:flex;gap:22px;flex-wrap:wrap;align-items:center"><div class="ring" style="--p:${100 - ME.percentile}"><div><b style="font-size:22px">#${inr(ME.rank)}</b><span class="tiny">of 9,800</span></div></div><div style="display:grid;gap:10px;flex:1;min-width:200px">${[['Points', inr(ME.points)], ['To rank 1,000', inr(5380 - ME.points) + ' pts'], ['To Diamond (top 122)', inr(ME.nextLeague.pointsTo) + ' pts'], ['This week', '+' + ME.week + ' pts']].map(r => `<div style="display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line2);padding-bottom:8px"><span class="muted">${r[0]}</span><b class="num">${r[1]}</b></div>`).join('')}</div></div>
         <p class="tiny">Ranks lock on 15 Jan 2027. Ties are broken by who reached the score first.</p></div>
     </div>
     <div class="card"><div class="toolbar" style="margin-bottom:12px"><div class="seg" role="group" aria-label="Scope">${['National', 'My college', 'Marketing', 'This week'].map(s => `<button aria-pressed="${s === lbScope}" data-s="${s}">${s}</button>`).join('')}</div><span class="tiny" id="lbcap">Showing the national top 12</span><label class="lbsearch">${ic('search', 16)}<input id="lbq" placeholder="Find a name or college" aria-label="Find a name or college"></label></div>
       <div class="scroll"><table class="table"><thead><tr><th>Rank</th><th>Ambassador</th><th class="hide-sm">League</th><th class="p">Points</th><th class="p">Week</th></tr></thead><tbody id="lbt"></tbody></table></div>
-      <div class="mypin lg" data-lg-strength="0"><span class="avatar">${ME.initials}</span><span><b>You · #${inr(ME.rank)}</b><span class="tiny" style="display:block">520 points behind rank 1,000</span></span><a class="btn btn-ink btn-sm" href="#tasks">Earn points</a></div>
+      <div class="mypin lg" data-lg-strength="0"><span class="avatar">${ME.initials}</span><span><b>You · #${inr(ME.rank)}</b><span class="tiny" style="display:block">${inr(5380 - ME.points)} points behind rank 1,000</span></span><a class="btn btn-ink btn-sm" href="#tasks">Earn points</a></div>
     </div>`;
   },
   mount(){
@@ -950,15 +949,15 @@ ROUTES.profile = {
 
 /* ============ organiser console ============ */
 ROUTES.admin = {
-  title:'Organiser console', portal:true,
+  title:'Organiser', portal:true,
   render(){
-    return `<div class="adminkpis">${[['Awaiting review', '1,284', '+86 today', 'file'], ['Approved', '9,812', '64% of 15.4k applied', 'shield'], ['Submissions to review', '214', 'avg 5 h wait', 'clock'], ['Sign-ups via ambassadors', '41,370', '+1,920 this week', 'users']].map(k => `<div class="card kpi"><span class="l"><span class="ico">${ic(k[3], 18)}</span>${k[0]}</span><span class="v num">${k[1]}</span><span class="d muted">${k[2]}</span></div>`).join('')}</div>
+    return `<div class="adminkpis">${[['Awaiting review', '1,284', '+86 today', 'file'], ['Approved', '9,800', '64% of 15.4k applied', 'shield'], ['Submissions to review', '214', 'avg 5 h wait', 'clock'], ['Sign-ups via ambassadors', '41,370', '+1,920 this week', 'users']].map(k => `<div class="card kpi"><span class="l"><span class="ico">${ic(k[3], 18)}</span>${k[0]}</span><span class="v num">${k[1]}</span><span class="d muted">${k[2]}</span></div>`).join('')}</div>
     <div class="g12">
       <div class="card s7"><div class="ch"><h2>Applications to approve</h2><span class="chip amber" id="qcount">${QUEUE.length} waiting</span></div><div id="queue">${QUEUE.map((q, i) => `<div class="qrow" data-qi="${i}"><span class="avatar" style="background:${avc(q.n)}">${initials(q.n)}</span><span><b style="display:block">${esc(q.n)}</b><span class="tiny">${esc(q.c)} · ${esc(q.dom)} · ${esc(q.when)}</span></span><span class="score" title="Application score">${q.score}</span><span class="acts" style="display:flex;gap:6px"><button class="btn btn-line btn-xs" data-dec="reject">Decline</button><button class="btn btn-ink btn-xs" data-dec="approve">Approve</button></span></div>`).join('')}</div></div>
-      <div class="card s5"><div class="ch"><h2>Funnel this season</h2></div><div class="funnel">${[['Applications', 15400], ['Approved', 9812], ['Did 1+ task', 7360], ['Got 10+ sign-ups', 2140]].map(f => `<div class="f"><span>${f[0]}</span><div class="bar"><i style="width:${(f[1] / 15400 * 100).toFixed(1)}%"></i></div><b class="num" style="text-align:right">${Math.round(f[1] / 100) / 10}k</b></div>`).join('')}</div><p class="tiny" style="margin-top:14px">3.7% of 412k site visitors applied. 22% of approved ambassadors have reached 10 sign-ups.</p></div>
+      <div class="card s5"><div class="ch"><h2>Funnel this season</h2></div><div class="funnel">${[['Applications', 15400], ['Approved', 9800], ['Did 1+ task', 7360], ['10+ sign-ups', 2140]].map(f => `<div class="f"><span>${f[0]}</span><div class="bar"><i style="width:${(f[1] / 15400 * 100).toFixed(1)}%"></i></div><b class="num" style="text-align:right">${Math.round(f[1] / 100) / 10}k</b></div>`).join('')}</div><p class="tiny" style="margin-top:14px">3.7% of 412k site visitors applied. 22% of approved ambassadors have reached 10 sign-ups.</p></div>
       <div class="card s7"><div class="ch"><h2>Task submissions</h2><span class="chip" id="scount">214 to review</span></div><div id="subs">${SUBMISSIONS.map((s, i) => `<div class="qrow" data-si="${i}"><span class="avatar" style="background:${avc(s.n)}">${initials(s.n)}</span><span><b style="display:block">${esc(s.task)}</b><span class="tiny">${esc(s.n)} · ${esc(s.kind)} · ${esc(s.when)}</span></span><span class="score">+${s.pts}</span><span class="acts" style="display:flex;gap:6px"><button class="btn btn-line btn-xs" data-sub="back">Send back</button><button class="btn btn-ink btn-xs" data-sub="ok">Approve</button></span></div>`).join('')}</div></div>
       <div class="card s5"><div class="ch"><h2>Create a task</h2></div><form id="newtask" style="display:grid;gap:12px"><div class="field"><label for="n-title">Title</label><input class="input" id="n-title" placeholder="e.g. Share the finale teaser"></div><div class="grid2"><div class="field"><label for="n-pts">Points</label><input class="input" id="n-pts" type="number" value="150" min="10" step="10"></div><div class="field"><label for="n-type">Type</label><select class="input" id="n-type"><option>Weekly</option><option>Daily</option><option>Special</option></select></div></div><div class="field"><label for="n-dom">Domain</label><select class="input" id="n-dom"><option value="all">All domains</option>${DOMAINS.map(d => `<option value="${d.key}">${d.name}</option>`).join('')}</select></div><button class="btn btn-cobalt" type="submit">${ic('plus', 17)} Publish task</button></form></div>
-      <div class="card s12"><div class="ch"><h2>Broadcast</h2><span class="tiny">Email, WhatsApp and in-app</span></div><form id="bc" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end"><div class="field"><label for="b-msg">Message to all approved ambassadors</label><input class="input" id="b-msg" placeholder="Live stand-up at 7 pm tonight, link in your dashboard"></div><button class="btn btn-ink" type="submit">${ic('send', 17)} Send</button></form></div>
+      <div class="card s12"><div class="ch"><h2>Broadcast</h2><span class="tiny">Email, WhatsApp and in-app</span></div><form id="bc" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end"><div class="field"><label for="b-msg">Message to all approved ambassadors</label><input class="input" id="b-msg" placeholder="Stand-up at 7 pm tonight"></div><button class="btn btn-ink" type="submit">${ic('send', 17)} Send</button></form></div>
     </div>`;
   },
   mount(){
@@ -974,7 +973,7 @@ ROUTES.admin = {
     $$('[data-dec]').forEach(b => b.onclick = () => { const row = b.closest('.qrow'), q = QUEUE[row.dataset.qi]; remove(row, b.dataset.dec === 'approve' ? q.n + ' approved. Welcome email sent.' : q.n + ' declined with a kind note.'); });
     $$('[data-sub]').forEach(b => b.onclick = () => { const row = b.closest('.qrow'), s = SUBMISSIONS[row.dataset.si]; if (b.dataset.sub === 'ok' && s.n === ME.first + ' ' + ME.last) { const t = TASKS.find(x => x.title === s.task); if (t) { t.status = 'approved'; earn(t.pts); } } remove(row, b.dataset.sub === 'ok' ? '+' + s.pts + ' points to ' + s.n : 'Sent back to ' + s.n + ' with feedback'); });
     $('#newtask').onsubmit = e => { e.preventDefault(); const t = $('#n-title').value.trim(); if (!t) { $('#n-title').classList.add('bad'); $('#n-title').focus(); return; } TASKS.unshift({ id:Date.now(), title:t, type:$('#n-type').value, domain:$('#n-dom').value, pts:+$('#n-pts').value || 100, due:7, diff:'Medium', status:'open', proof:'Link', d:'New task from the organiser console.' }); e.target.reset(); toast('Task published to every ambassador'); };
-    $('#bc').onsubmit = e => { e.preventDefault(); if (!$('#b-msg').value.trim()) { $('#b-msg').classList.add('bad'); return; } $('#b-msg').value = ''; toast('Broadcast queued for 9,812 ambassadors', 'send'); };
+    $('#bc').onsubmit = e => { e.preventDefault(); if (!$('#b-msg').value.trim()) { $('#b-msg').classList.add('bad'); return; } $('#b-msg').value = ''; toast('Broadcast queued for 9,800 ambassadors', 'send'); };
   }
 };
 
@@ -1043,7 +1042,7 @@ function tour(){
   let done = false; try { done = localStorage.getItem('bl-tour') === '1'; } catch (e) {}
   if (done || !$('.welcome')) return;
   const steps = [
-    ['.g12 .kpi', 'Your numbers, live', 'Points, rank, sign-ups and clicks update the moment a reviewer approves your work.'],
+    ['KPIS', 'Your numbers, live', 'Points, rank, sign-ups and clicks update the moment a reviewer approves your work.'],
     ['.reflink', 'Your referral link', 'Every sign-up through this link counts for you. Share it, or download a poster with a real QR.'],
     ['.task', 'What to do next', 'Tasks closing soonest sit at the top. Tap one to see the brief and submit proof.'],
     ['#liftobtn', 'Ask Lifto anytime', 'Stuck? I answer questions about points, payouts and leagues in seconds.']
@@ -1054,9 +1053,10 @@ function tour(){
   document.body.appendChild(t); paintMascots(); Glass.scan(t);
   const end = () => { t.remove(); try { localStorage.setItem('bl-tour', '1'); } catch (e) {} removeEventListener('resize', place); };
   const place = () => {
-    const el = $(steps[i][0]); if (!el) return end();
-    el.scrollIntoView({ block:'center', behavior:'instant' });
-    const r = el.getBoundingClientRect(), pad = 8, h = $('.hole', t), tip = $('.tip', t);
+    const els = steps[i][0] === 'KPIS' ? $$('.g12 > .kpi') : [$(steps[i][0])].filter(Boolean); if (!els.length) return end();
+    els[0].scrollIntoView({ block:'center', behavior:'instant' });
+    const rs = els.map(e => e.getBoundingClientRect()), r = { left: Math.min(...rs.map(x => x.left)), top: Math.min(...rs.map(x => x.top)), right: Math.max(...rs.map(x => x.right)), bottom: Math.max(...rs.map(x => x.bottom)) }; r.width = r.right - r.left; r.height = r.bottom - r.top;
+    const pad = 8, h = $('.hole', t), tip = $('.tip', t);
     Object.assign(h.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
     $('#tt').textContent = steps[i][1]; $('#td').textContent = steps[i][2]; $('#tn').textContent = (i + 1) + ' of ' + steps.length; $('#tnext').textContent = i === steps.length - 1 ? 'Done' : 'Next';
     const tw = tip.offsetWidth, th = tip.offsetHeight;
@@ -1076,7 +1076,7 @@ function calculator(){
     const cash = got.reduce((a, m) => a + m.cash, 0);
     $('#cn').textContent = n; $('#cc').textContent = '₹' + inr(cash); $('#cp').textContent = inr(n * 30);
     $('#cu').textContent = got.length ? got.map(m => m.title.split(' + ')[0]).join(', ') : 'Nothing yet. Your first 10 unlock the certificate.';
-    $('#cx').textContent = next ? next.title + ' in ' + (next.at - n) + ' more' : 'Everything. You are in the grand prize draw.';
+    $('#cx').textContent = next ? next.title + ' in ' + (next.at - n) + ' more' : 'Every milestone, including your grand prize entry.';
     r.style.setProperty('--v', (n / 150 * 100) + '%');
     const m = $('.calc .cm'); if (m) m.style.transform = `translateY(${-Math.min(1, n / 100) * 26}px) rotate(${(n % 2 ? 1 : -1) * Math.min(6, n / 20)}deg) scale(${0.9 + Math.min(1, n / 100) * 0.2})`;
   };
@@ -1122,13 +1122,15 @@ const LIFTO_EXTRA = [
   ['contact email phone human help', 'You can reach a real person at ' + BRAND.email + ' (Mon to Sat, 10 am to 7 pm).', null],
   ['hi hello hey namaste', 'Hi! I am Lifto. Ask me about applying, points, payouts, leagues or certificates.', null]
 ];
+const STOP = new Set('the a an and or but you your yours can could would should will what when where which who whom why how does did do is are was were be been am i me my we our us it its this that these those there here for from with about into onto tell please hey hi any some get got have has had not no yes to of in on at by as if so just like more most very much many'.split(' '));
+const FAQ_KEYS = ['who eligible apply join student students college school year stream class', 'fee fees cost free charge price', 'approval approve approved time long review reviewed hours days wait', 'points point work works earn earning score task tasks', 'cash paid payment payout money upi bank reward rewards when', 'league leagues bronze silver gold diamond tier tiers rank', 'switch change domain domains', 'certificate certificates'];
 function liftoAnswer(q){
-  const words = q.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length > 2);
+  const words = q.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length > 1 && !STOP.has(w));
   let best = null, bestScore = 0;
-  const consider = (keys, text, link) => { const k = keys.toLowerCase(); const sc = words.reduce((a, w) => a + (k.includes(w) ? 1 : 0), 0); if (sc > bestScore) { bestScore = sc; best = [text, link]; } };
-  FAQ.forEach(f => consider(f[0] + ' ' + f[1], f[1], null));
-  LIFTO_EXTRA.forEach(e => consider(e[0] + ' ' + e[0], e[1], e[2]));
-  return bestScore ? best : ['I am not sure about that one yet. Try asking about applying, points, payouts or leagues, or write to ' + BRAND.email + '.', null];
+  const consider = (keys, text, link) => { const k = ' ' + keys.toLowerCase() + ' '; const sc = words.reduce((a, w) => a + (k.includes(' ' + w + ' ') || (w.length > 4 && k.includes(' ' + w.slice(0, -1))) ? 1 : 0), 0); if (sc > bestScore) { bestScore = sc; best = [text, link]; } };
+  FAQ.forEach((f, i) => consider(f[0].replace(/[^a-z0-9\s]/gi, ' ') + ' ' + (FAQ_KEYS[i] || ''), f[1], null));
+  LIFTO_EXTRA.forEach(e => consider(e[0], e[1], e[2]));
+  return bestScore ? best : ['I only know about the ambassador programme, so I can\'t help with that one. Try asking about applying, points, payouts, leagues or certificates, or write to ' + BRAND.email + '.', null];
 }
 function lifto(){
   if ($('#liftobtn')) return;

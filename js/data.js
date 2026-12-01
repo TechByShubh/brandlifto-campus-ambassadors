@@ -12,7 +12,7 @@ window.BRAND = {
 window.ME = {
   first: 'Aanya', last: 'Kapoor', initials: 'AK',
   college: 'Graphic Era University', city: 'Dehradun', year: '2nd year · B.Tech CSE',
-  domain: 'Marketing', id: 'PRM-27-0412', slug: 'aanya-ka',
+  domain: 'Marketing', id: 'BL-27-0412', slug: 'aanya-ka',
   points: 4860, balance: 4860, week: 460, rank: 1118, rankDelta: +64, league: 'Gold', percentile: 11.4,
   streak: 9, tasksDone: 23, referrals: 42, clicks: 1318, hours: 14.5,
   nextLeague: { name: 'Diamond', needPct: 1.25, pointsTo: 2140 }
@@ -172,7 +172,7 @@ window.STORIES = [
 
 window.FAQ = [
   ['Who can apply?','Any student enrolled in a college or university in India or abroad, in any year and any stream. Class 11 and 12 students can apply as school ambassadors.'],
-  ['Is there a fee?','No. Applying, learning and every reward is free. Nobody from the programme will ever ask you for money.'],
+  ['Is there a fee?','It is completely free. Applying, learning and every reward cost nothing. Nobody from the programme will ever ask you for money.'],
   ['How long does approval take?','Every application is reviewed within 48 hours. You get an email with your dashboard access and your personal referral link.'],
   ['How do points work?','Each task shows its points. Points arrive when a reviewer approves your proof, usually within 24 hours. Referral registrations add 30 points each, automatically.'],
   ['When are cash rewards paid?','Within 7 working days of reaching a milestone, straight to the UPI ID or bank account in your profile.'],

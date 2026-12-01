@@ -141,7 +141,7 @@
       ['professor', [ 1.95, 0.55, -1.9], -0.55],
       ['coder',     [ 2.15, -1.95, -1.2], -0.6],
       ['student',   [-3.35, 1.7, -2.8],  0.6],
-      ['designer',  [ 0.75, -3.1, -2.6], -0.2],
+      ['designer',  [ 3.15, -0.6, -3.8], -0.45],
       ['speaker',   [-0.2,  1.85, -3.4],  0.25]
     ];
     const blobs = window.Mascots ? CAST.map(([k, p, ry]) => { const m = Mascots.build(k); m.position.set(...p); m.userData.p0 = p; m.userData.baseY = p[1]; m.userData.baseRY = ry; m.rotation.y = ry; m.scale.setScalar(0.62); deco.add(m); return m; }) : [];
@@ -202,7 +202,7 @@
       deco.scale.setScalar(wide ? 1 : 0.8);
       const lim = (visW / 2 - 0.5) / (wide ? 1 : 0.8);
       const phoneCast = ['graduate', 'student', 'speaker'];
-      blobs.forEach(b => { const p = b.userData.p0; b.visible = wide || phoneCast.includes(b.userData.rig.kind); b.position.x = wide ? p[0] : Math.max(-lim, Math.min(lim - 0.4, p[0] * 0.72)); });
+      blobs.forEach(b => { const p = b.userData.p0; b.visible = wide || phoneCast.includes(b.userData.rig.kind); const PH = { graduate: [-1.85, -2.05], student: [1.85, 0.95], speaker: [-1.85, 1.05] }; const q = PH[b.userData.rig.kind]; if (wide || !q) { b.position.x = p[0]; b.userData.baseY = p[1]; } else { b.position.x = Math.max(-lim, Math.min(lim, q[0])); b.userData.baseY = q[1]; } });
     }
 
     // pointer
